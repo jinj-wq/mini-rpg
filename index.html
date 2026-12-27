@@ -1,3 +1,81 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ミニRPG - ステップ2-2</title>
+  <style>
+    body {
+      background: #111;
+      color: #fff;
+      font-family: sans-serif;
+      max-width: 420px;
+      margin: 24px auto;
+      padding: 0 16px;
+    }
+    .window {
+      border: 2px solid #fff;
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 12px;
+      background: #000;
+    }
+    .enemy-area {
+      text-align: center;
+      padding: 20px 16px;
+    }
+    .enemy-icon {
+      font-size: 64px;
+      line-height: 1.2;
+    }
+    .log {
+      min-height: 52px;
+      line-height: 1.6;
+      white-space: pre-line;
+    }
+    button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 8px;
+      font-size: 16px;
+      font-weight: bold;
+      background: #000;
+      color: #fff;
+      border: 2px solid #fff;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    button:active {
+      background: #333;
+    }
+    button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+  <!-- ステータス枠 -->
+  <div class="window">
+    <div><strong id="heroName"></strong> HP: <span id="heroHp"></span> / <span id="heroMaxHp"></span></div>
+  </div>
+
+  <!-- 敵表示枠 -->
+  <div class="window enemy-area">
+    <div class="enemy-icon" id="enemyIcon"></div>
+    <div><strong id="enemyName"></strong> HP: <span id="enemyHp"></span> / <span id="enemyMaxHp"></span></div>
+  </div>
+
+  <!-- メッセージ枠 -->
+  <div class="window log" id="log"></div>
+
+  <!-- コマンド枠 -->
+  <div class="window">
+    <button id="attackBtn">▶ たたかう</button>
+    <button id="retryBtn" hidden>▶ もういちど戦う</button>
+  </div>
+
+  <script>
     // 1. ゲームのデータ（状態）
     const hero = { name: "ゆうしゃ", hp: 30, maxHp: 30, atk: 8 };
     const enemy = { name: "スライム", icon: "💧", hp: 20, maxHp: 20, atk: 5 };
@@ -33,7 +111,7 @@
       retryBtn.hidden = !isBattleOver;
     }
 
-      // ダメージ計算（ブレ幅 -2〜+2、指定確率で会心2倍）
+    // ダメージ計算（ブレ幅 -2〜+2、指定確率で会心2倍）
     function calcDamage(baseAtk, critRate = 0) {
       const spread = Math.floor(Math.random() * 5) - 2;
       const baseDamage = Math.max(1, baseAtk + spread);
@@ -85,7 +163,6 @@
       render();
     }
 
-
     // 6. 最初からやり直す処理
     function resetBattle() {
       hero.hp = hero.maxHp;
@@ -100,3 +177,6 @@
     attackBtn.addEventListener("click", attack);
     retryBtn.addEventListener("click", resetBattle);
     resetBattle();
+  </script>
+</body>
+</html>
