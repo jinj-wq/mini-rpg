@@ -1,4 +1,39 @@
-    // ダメージ計算（ブレ幅 -2〜+2、指定確率で会心2倍）
+    // 1. ゲームのデータ（状態）
+    const hero = { name: "ゆうしゃ", hp: 30, maxHp: 30, atk: 8 };
+    const enemy = { name: "スライム", icon: "💧", hp: 20, maxHp: 20, atk: 5 };
+    let isBattleOver = false;
+    let isEnemyTurn = false;
+    let message = "";
+
+    // 2. 操作したいHTML要素を取得
+    const heroNameEl = document.getElementById("heroName");
+    const heroHpEl = document.getElementById("heroHp");
+    const heroMaxHpEl = document.getElementById("heroMaxHp");
+    const enemyIconEl = document.getElementById("enemyIcon");
+    const enemyNameEl = document.getElementById("enemyName");
+    const enemyHpEl = document.getElementById("enemyHp");
+    const enemyMaxHpEl = document.getElementById("enemyMaxHp");
+    const logEl = document.getElementById("log");
+    const attackBtn = document.getElementById("attackBtn");
+    const retryBtn = document.getElementById("retryBtn");
+
+    // 3. データを画面に反映する関数
+    function render() {
+      heroNameEl.textContent = hero.name;
+      heroHpEl.textContent = hero.hp;
+      heroMaxHpEl.textContent = hero.maxHp;
+
+      enemyIconEl.textContent = enemy.icon;
+      enemyNameEl.textContent = enemy.name;
+      enemyHpEl.textContent = enemy.hp;
+      enemyMaxHpEl.textContent = enemy.maxHp;
+
+      logEl.textContent = message;
+      attackBtn.disabled = isBattleOver || isEnemyTurn;
+      retryBtn.hidden = !isBattleOver;
+    }
+
+       // ダメージ計算（ブレ幅 -2〜+2、指定確率で会心2倍）
     function calcDamage(baseAtk, critRate = 0) {
       const spread = Math.floor(Math.random() * 5) - 2;
       const baseDamage = Math.max(1, baseAtk + spread);
@@ -49,3 +84,18 @@
       isEnemyTurn = false;
       render();
     }
+
+    // 6. 最初からやり直す処理
+    function resetBattle() {
+      hero.hp = hero.maxHp;
+      enemy.hp = enemy.maxHp;
+      isBattleOver = false;
+      isEnemyTurn = false;
+      message = `${enemy.name}が あらわれた！`;
+      render();
+    }
+
+    // 7. ボタンに処理をひもづけてゲーム開始
+    attackBtn.addEventListener("click", attack);
+    retryBtn.addEventListener("click", resetBattle);
+    resetBattle();
