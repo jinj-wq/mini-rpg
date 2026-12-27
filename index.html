@@ -46,7 +46,7 @@
     function attack() {
       if (isBattleOver || isEnemyTurn) return;
 
-      const result = calcDamage(hero.atk, 1); // 20%で会心の一撃
+      const result = calcDamage(hero.atk, 1.0); // 20%で会心の一撃
       enemy.hp = Math.max(0, enemy.hp - result.damage);
 
       if (result.isCritical) {
