@@ -1,86 +1,8 @@
-index.html
-<!DOCTYPE html>
-<html lang="ja">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ミニRPG - ステップ1</title>
-  <style>
-    body {
-      background: #111;
-      color: #fff;
-      font-family: sans-serif;
-      max-width: 420px;
-      margin: 24px auto;
-      padding: 0 16px;
-    }
-    .window {
-      border: 2px solid #fff;
-      border-radius: 8px;
-      padding: 16px;
-      margin-bottom: 12px;
-      background: #000;
-    }
-    .enemy-area {
-      text-align: center;
-      padding: 20px 16px;
-    }
-    .enemy-icon {
-      font-size: 64px;
-      line-height: 1.2;
-    }
-    .log {
-      min-height: 52px;
-      line-height: 1.6;
-      white-space: pre-line;
-    }
-    button {
-      width: 100%;
-      padding: 12px;
-      margin-top: 8px;
-      font-size: 16px;
-      font-weight: bold;
-      background: #000;
-      color: #fff;
-      border: 2px solid #fff;
-      border-radius: 6px;
-      cursor: pointer;
-    }
-    button:active {
-      background: #333;
-    }
-    button:disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
-    }
-  </style>
-</head>
-<body>
-  <!-- ステータス枠 -->
-  <div class="window">
-    <div><strong id="heroName"></strong> HP: <span id="heroHp"></span> / <span id="heroMaxHp"></span></div>
-  </div>
-
-  <!-- 敵表示枠 -->
-  <div class="window enemy-area">
-    <div class="enemy-icon" id="enemyIcon"></div>
-    <div><strong id="enemyName"></strong> HP: <span id="enemyHp"></span> / <span id="enemyMaxHp"></span></div>
-  </div>
-
-  <!-- メッセージ枠 -->
-  <div class="window log" id="log"></div>
-
-  <!-- コマンド枠 -->
-  <div class="window">
-    <button id="attackBtn">▶ たたかう</button>
-    <button id="retryBtn" hidden>▶ もういちど戦う</button>
-  </div>
-
-  <script>
     // 1. ゲームのデータ（状態）
     const hero = { name: "ゆうしゃ", hp: 30, maxHp: 30, atk: 8 };
     const enemy = { name: "スライム", icon: "💧", hp: 20, maxHp: 20, atk: 5 };
     let isBattleOver = false;
+    let isEnemyTurn = false;
     let message = "";
 
     // 2. 操作したいHTML要素を取得
@@ -107,49 +29,57 @@ index.html
       enemyMaxHpEl.textContent = enemy.maxHp;
 
       logEl.textContent = message;
-      attackBtn.disabled = isBattleOver;
+      attackBtn.disabled = isBattleOver || isEnemyTurn;
       retryBtn.hidden = !isBattleOver;
     }
 
-    // 4. 「たたかう」を押したときの処理
+    // 4. 「たたかう」を押したときの処理（ゆうしゃのターン）
     function attack() {
-      if (isBattleOver) return;
+      if (isBattleOver || isEnemyTurn) return;
 
-      // ゆうしゃの攻撃
       enemy.hp = Math.max(0, enemy.hp - hero.atk);
-      let log = `${hero.name}の こうげき！ ${enemy.name}に ${hero.atk} のダメージ！`;
+      message = `${hero.name}の こうげき！ ${enemy.name}に ${hero.atk} のダメージ！`;
 
       if (enemy.hp === 0) {
-        log += `\n${enemy.name}を たおした！ 勝利！`;
+        message += `\n${enemy.name}を たおした！ 勝利！`;
         isBattleOver = true;
-      } else {
-        // スライムの反撃
-        hero.hp = Math.max(0, hero.hp - enemy.atk);
-        log += `\n${enemy.name}の こうげき！ ${hero.name}は ${enemy.atk} のダメージをうけた！`;
-
-        if (hero.hp === 0) {
-          log += `\n${hero.name}は たおれてしまった……`;
-          isBattleOver = true;
-        }
+        render();
+        return;
       }
 
-      message = log;
+      // 敵のターンへ移る（800ミリ秒 = 0.8秒後に反撃）
+      isEnemyTurn = true;
+      render();
+      setTimeout(enemyAttack, 800);
+    }
+
+    // 5. 敵の反撃処理（敵のターン）
+    function enemyAttack() {
+      if (isBattleOver) return;
+
+      hero.hp = Math.max(0, hero.hp - enemy.atk);
+      message += `\n${enemy.name}の こうげき！ ${hero.name}は ${enemy.atk} のダメージをうけた！`;
+
+      if (hero.hp === 0) {
+        message += `\n${hero.name}は たおれてしまった……`;
+        isBattleOver = true;
+      }
+
+      isEnemyTurn = false;
       render();
     }
 
-    // 5. 最初からやり直す処理
+    // 6. 最初からやり直す処理
     function resetBattle() {
       hero.hp = hero.maxHp;
       enemy.hp = enemy.maxHp;
       isBattleOver = false;
+      isEnemyTurn = false;
       message = `${enemy.name}が あらわれた！`;
       render();
     }
 
-    // 6. ボタンに処理をひもづけてゲーム開始
+    // 7. ボタンに処理をひもづけてゲーム開始
     attackBtn.addEventListener("click", attack);
     retryBtn.addEventListener("click", resetBattle);
     resetBattle();
-  </script>
-</body>
-</html>
