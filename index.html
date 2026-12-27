@@ -33,7 +33,7 @@
       retryBtn.hidden = !isBattleOver;
     }
 
-       // ダメージ計算（ブレ幅 -2〜+2、指定確率で会心2倍）
+      // ダメージ計算（ブレ幅 -2〜+2、指定確率で会心2倍）
     function calcDamage(baseAtk, critRate = 0) {
       const spread = Math.floor(Math.random() * 5) - 2;
       const baseDamage = Math.max(1, baseAtk + spread);
@@ -46,7 +46,7 @@
     function attack() {
       if (isBattleOver || isEnemyTurn) return;
 
-      const result = calcDamage(hero.atk, 1.0); // 20%で会心の一撃
+      const result = calcDamage(hero.atk, 0.2); // 20%で会心の一撃
       enemy.hp = Math.max(0, enemy.hp - result.damage);
 
       if (result.isCritical) {
