@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ミニRPG - ステップ4-2（セーブ機能）</title>
+  <title>ミニRPG - ステップ4-3（2マップ構成）</title>
   <style>
     body {
       background: #111;
@@ -20,9 +20,10 @@
       margin-bottom: 10px;
       background: #000;
     }
-    .boss-window {
+    .boss-window,
+    .castle-window {
       border-color: #c084fc;
-      box-shadow: 0 0 14px rgba(192, 132, 252, 0.45);
+      box-shadow: 0 0 14px rgba(192, 132, 252, 0.35);
       background: #12061c;
     }
     .hero-top {
@@ -66,6 +67,16 @@
     }
 
     /* 2Dマップ */
+    .map-title {
+      font-size: 14px;
+      font-weight: bold;
+      text-align: center;
+      margin-bottom: 8px;
+      letter-spacing: 1px;
+    }
+    .castle-title {
+      color: #e879f9;
+    }
     .map-grid {
       display: grid;
       grid-template-columns: repeat(9, 1fr);
@@ -83,12 +94,20 @@
       border-radius: 3px;
       user-select: none;
     }
+    /* マップ1（草原） */
     .tile-grass { background: #234d20; }
     .tile-path { background: #7d6242; }
     .tile-mountain { background: #4a4a52; }
     .tile-water { background: #1e4e79; }
     .tile-inn { background: #2f6f4e; }
     .tile-shop { background: #6b5320; }
+    /* マップ2（魔王の城） */
+    .tile-floor { background: #2e2a36; }
+    .tile-wall { background: #4b4456; }
+    .tile-lava { background: #7c2d12; }
+    .tile-carpet { background: #7f1d1d; }
+    .tile-fountain { background: #1d4ed8; }
+    .tile-portal { background: #4c1d95; }
     .tile-boss { background: #2d1240; }
     .hero-tile {
       box-shadow: inset 0 0 0 2px #ffd700;
@@ -268,8 +287,9 @@
 
   <!-- マップ枠 -->
   <div class="window" id="mapWindow">
+    <div class="map-title" id="mapTitle"></div>
     <div class="map-grid" id="mapGrid"></div>
-    <div class="map-legend">🏠やどや 🪙みせ 🎁たから 👿まおう</div>
+    <div class="map-legend" id="mapLegend"></div>
     <div class="save-status" id="saveStatus"></div>
   </div>
 
@@ -327,32 +347,77 @@
 
   <script>
     // 1. 定数・初期データ（マスターデータ）
-    const SAVE_KEY = "miniRpgSave_v1";
-    const SAVE_VERSION = 1;
+    const SAVE_KEY = "miniRpgSave_v2";
+    const SAVE_VERSION = 2;
     const MAGIC_COST = 4;
     const HEAL_COST = 3;
 
-    // 9×9 のマップ定義
-    // M:山, W:川, .:草原, P:道, H:宿屋, S:ショップ, C:宝箱, 0〜5:敵シンボル
-    const MAP_TEMPLATE = [
-      "MMMMMMMMM",
-      "MHPSWMM5M",
-      "M.P.WMM4M",
-      "MM0MWMCPM",
-      "MCP.W..PM",
-      "MM1MW3MMM",
-      "M.P.P2..M",
-      "M...WM.CM",
-      "MMMMMMMMM",
-    ];
+    // 複数マップの定義
+    // 共通: .:床(草/石), C:宝箱, 数字0〜7:敵シンボル
+    // マップ1: M:山, W:川, P:道, H:宿屋, S:ショップ, >:城への入口
+    // マップ2: B:石壁, L:溶岩, D:赤じゅうたん, F:回復の泉, <:草原への出口
+    const MAPS = {
+      field: {
+        name: "🌿 はじまりの そうげん",
+        legend: "🏠やどや 🪙みせ 🎁たから 🏰しろへ",
+        floorClass: "tile-grass",
+        isCastle: false,
+        startPos: { x: 1, y: 2 },
+        template: [
+          "MMMMMMMMM",
+          "MHPSWMM>M",
+          "M.P.WMM4M",
+          "MM0MWMCPM",
+          "MCP.W..PM",
+          "MM1MW3MMM",
+          "M.P.P2..M",
+          "M...WM.CM",
+          "MMMMMMMMM",
+        ],
+      },
+      castle: {
+        name: "🏰 まおうの しろ",
+        legend: "🚪そうげんへ ⛲いずみ 🎁たから 👿まおう",
+        floorClass: "tile-floor",
+        isCastle: true,
+        startPos: { x: 4, y: 7 },
+        template: [
+          "BBBBBBBBB",
+          "BLLL7LLLB",
+          "BBBB6BBBB",
+          "BC..D..CB",
+          "B.B.D.B.B",
+          "B.F.5...B",
+          "B.LLDLL.B",
+          "BBB<DBBBB",
+          "BBBBBBBBB",
+        ],
+      },
+    };
 
-    const START_POS = { x: 1, y: 2 };
+    // マップ間のワープ定義（キーは "mapId:x,y"）
+    const PORTALS = {
+      "field:7,1": {
+        toMap: "castle",
+        x: 4,
+        y: 7,
+        message: "まおうの しろに たどりついた！\nおそろしい ようきが ただよっている……",
+      },
+      "castle:3,7": {
+        toMap: "field",
+        x: 7,
+        y: 2,
+        message: "はじまりの そうげんへ もどった。",
+      },
+    };
 
-    // 宝箱の中身（キーは "x,y"）
+    // 宝箱の中身（キーは "mapId:x,y"）
     const CHEST_REWARDS = {
-      "1,4": { gold: 40, potions: 1, ethers: 0, text: "40 G と やくそう 1こ" },
-      "7,7": { gold: 70, potions: 0, ethers: 1, text: "70 G と せいすい 1こ" },
-      "6,3": { gold: 100, potions: 1, ethers: 1, text: "100 G と やくそう・せいすい 各1こ" },
+      "field:1,4": { gold: 40, potions: 1, ethers: 0, text: "40 G と やくそう 1こ" },
+      "field:7,7": { gold: 70, potions: 0, ethers: 1, text: "70 G と せいすい 1こ" },
+      "field:6,3": { gold: 100, potions: 1, ethers: 1, text: "100 G と やくそう・せいすい 各1こ" },
+      "castle:1,3": { gold: 120, potions: 2, ethers: 0, text: "120 G と やくそう 2こ" },
+      "castle:7,3": { gold: 150, potions: 0, ethers: 2, text: "150 G と せいすい 2こ" },
     };
 
     const INITIAL_HERO = {
@@ -393,7 +458,15 @@
         special: { name: "かえんのいき", type: "heavy", rate: 0.35, power: 1.45 },
       },
       {
-        name: "まおう", icon: "👿", hp: 175, maxHp: 175, atk: 23, exp: 100, gold: 250,
+        name: "ガーゴイル", icon: "🦇", hp: 135, maxHp: 135, atk: 22, exp: 60, gold: 120,
+        special: { name: "いわくだき", type: "heavy", rate: 0.35, power: 1.4 },
+      },
+      {
+        name: "ダークナイト", icon: "⚔️", hp: 165, maxHp: 165, atk: 26, exp: 75, gold: 160,
+        special: { name: "あんこくぎり", type: "double", rate: 0.35 },
+      },
+      {
+        name: "まおう", icon: "👿", hp: 250, maxHp: 250, atk: 29, exp: 120, gold: 300,
         isBoss: true,
         special: { name: "ダークフレア", type: "heavy", rate: 0.35, power: 1.45 },
       },
@@ -406,12 +479,15 @@
       { id: "ring", name: "まりょくのゆびわ", price: 40, desc: "まほう・かいふくが +6（1かい かぎり）", oneTime: true },
       { id: "bracelet", name: "いのちのうでわ", price: 60, desc: "さいだいHPが +25 ＆ HPぜんかいふく（1かい かぎり）", oneTime: true },
       { id: "heroSword", name: "ゆうしゃのけん", price: 80, desc: "ATKが +10 あがる（1かい かぎり）", oneTime: true },
+      { id: "robe", name: "せいじゃのローブ", price: 120, desc: "さいだいHP+35・MP+12 ＆ ぜんかいふく（1かい かぎり）", oneTime: true },
+      { id: "excalibur", name: "エクスカリバー", price: 150, desc: "ATKが +15 あがる（1かい かぎり）", oneTime: true },
     ];
 
     // プレイ中に変わる状態
     let hero = { ...INITIAL_HERO };
-    let heroPos = { ...START_POS };
-    let map = [];
+    let currentMapId = "field";
+    let heroPos = { ...MAPS.field.startPos };
+    let maps = {};
     let boughtIds = [];
     let lastSavedAt = null;
     let currentEnemyIndex = 0;
@@ -436,7 +512,9 @@
     const heroExpEl = document.getElementById("heroExp");
     const heroNextExpEl = document.getElementById("heroNextExp");
     const mapWindowEl = document.getElementById("mapWindow");
+    const mapTitleEl = document.getElementById("mapTitle");
     const mapGridEl = document.getElementById("mapGrid");
+    const mapLegendEl = document.getElementById("mapLegend");
     const saveStatusEl = document.getElementById("saveStatus");
     const enemyWindowEl = document.getElementById("enemyWindow");
     const stageInfoEl = document.getElementById("stageInfo");
@@ -466,6 +544,15 @@
     const continueBtn = document.getElementById("continueBtn");
     const retryBtn = document.getElementById("retryBtn");
 
+    // 全マップの2次元配列を初期化する
+    function createInitialMaps() {
+      const created = {};
+      Object.keys(MAPS).forEach((id) => {
+        created[id] = MAPS[id].template.map((row) => row.split(""));
+      });
+      return created;
+    }
+
     // セーブ・ロード用ユーティリティ
     function formatNow() {
       const now = new Date();
@@ -486,32 +573,46 @@
         typeof data.hero.lv !== "number" ||
         typeof data.hero.gold !== "number"
       ) return false;
+      if (!MAPS[data.currentMapId]) return false;
+      const targetTemplate = MAPS[data.currentMapId].template;
       if (
         !data.heroPos ||
         !Number.isInteger(data.heroPos.x) ||
         !Number.isInteger(data.heroPos.y) ||
         data.heroPos.y < 0 ||
-        data.heroPos.y >= MAP_TEMPLATE.length ||
+        data.heroPos.y >= targetTemplate.length ||
         data.heroPos.x < 0 ||
-        data.heroPos.x >= MAP_TEMPLATE[0].length
+        data.heroPos.x >= targetTemplate[0].length
       ) return false;
-      if (
-        !Array.isArray(data.map) ||
-        data.map.length !== MAP_TEMPLATE.length ||
-        !data.map.every((row) => Array.isArray(row) && row.length === MAP_TEMPLATE[0].length)
-      ) return false;
+      if (!data.maps || typeof data.maps !== "object") return false;
+      const allMapsValid = Object.keys(MAPS).every((id) => {
+        const tpl = MAPS[id].template;
+        const savedMap = data.maps[id];
+        return (
+          Array.isArray(savedMap) &&
+          savedMap.length === tpl.length &&
+          savedMap.every((row) => Array.isArray(row) && row.length === tpl[0].length)
+        );
+      });
+      if (!allMapsValid) return false;
       if (!Array.isArray(data.boughtIds)) return false;
       return true;
     }
 
     function saveGame() {
       const nowText = formatNow();
+      const savedMaps = {};
+      Object.keys(maps).forEach((id) => {
+        savedMaps[id] = maps[id].map((row) => [...row]);
+      });
+
       const saveData = {
         version: SAVE_VERSION,
         savedAt: nowText,
+        currentMapId,
         hero: { ...hero },
         heroPos: { ...heroPos },
-        map: map.map((row) => [...row]),
+        maps: savedMaps,
         boughtIds: [...boughtIds],
       };
 
@@ -546,8 +647,12 @@
 
     function applySaveData(data) {
       hero = { ...INITIAL_HERO, ...data.hero };
+      currentMapId = data.currentMapId;
       heroPos = { x: data.heroPos.x, y: data.heroPos.y };
-      map = data.map.map((row) => [...row]);
+      maps = {};
+      Object.keys(MAPS).forEach((id) => {
+        maps[id] = data.maps[id].map((row) => [...row]);
+      });
       boughtIds = [...data.boughtIds];
       lastSavedAt = data.savedAt || "日時ふめい";
       currentEnemyIndex = 0;
@@ -579,13 +684,21 @@
       el.classList.add(className);
     }
 
-    // 2次元配列からマップ画面を描画する関数
+    // 2次元配列から現在のマップ画面を描画する関数
     function renderMap() {
+      const mapDef = MAPS[currentMapId];
+      const currentMap = maps[currentMapId];
+
+      mapTitleEl.textContent = mapDef.name;
+      mapTitleEl.classList.toggle("castle-title", mapDef.isCastle);
+      mapLegendEl.textContent = mapDef.legend;
+      mapWindowEl.classList.toggle("castle-window", mapDef.isCastle);
+
       mapGridEl.innerHTML = "";
 
-      for (let y = 0; y < map.length; y++) {
-        for (let x = 0; x < map[y].length; x++) {
-          const tile = map[y][x];
+      for (let y = 0; y < currentMap.length; y++) {
+        for (let x = 0; x < currentMap[y].length; x++) {
+          const tile = currentMap[y][x];
           const cell = document.createElement("div");
           cell.className = "tile";
 
@@ -603,15 +716,32 @@
           } else if (tile === "S") {
             cell.classList.add("tile-shop");
             cell.textContent = "🪙";
+          } else if (tile === "B") {
+            cell.classList.add("tile-wall");
+            cell.textContent = "🧱";
+          } else if (tile === "L") {
+            cell.classList.add("tile-lava");
+            cell.textContent = "🔥";
+          } else if (tile === "D") {
+            cell.classList.add("tile-carpet");
+          } else if (tile === "F") {
+            cell.classList.add("tile-fountain");
+            cell.textContent = "⛲";
+          } else if (tile === ">") {
+            cell.classList.add("tile-portal");
+            cell.textContent = "🏰";
+          } else if (tile === "<") {
+            cell.classList.add("tile-portal");
+            cell.textContent = "🚪";
           } else if (tile === "C") {
-            cell.classList.add("tile-grass");
+            cell.classList.add(mapDef.floorClass);
             cell.textContent = "🎁";
-          } else if ("012345".includes(tile)) {
+          } else if (/^\d$/.test(tile) && enemies[Number(tile)]) {
             const idx = Number(tile);
-            cell.classList.add(enemies[idx].isBoss ? "tile-boss" : "tile-grass");
+            cell.classList.add(enemies[idx].isBoss ? "tile-boss" : mapDef.floorClass);
             cell.textContent = enemies[idx].icon;
           } else {
-            cell.classList.add("tile-grass");
+            cell.classList.add(mapDef.floorClass);
           }
 
           if (x === heroPos.x && y === heroPos.y) {
@@ -728,30 +858,56 @@
     function moveHero(dx, dy) {
       if (phase !== "map") return;
 
+      const currentMap = maps[currentMapId];
       const nx = heroPos.x + dx;
       const ny = heroPos.y + dy;
 
-      if (ny < 0 || ny >= map.length || nx < 0 || nx >= map[0].length) return;
+      if (ny < 0 || ny >= currentMap.length || nx < 0 || nx >= currentMap[0].length) return;
 
-      const tile = map[ny][nx];
+      const tile = currentMap[ny][nx];
 
-      if (tile === "M" || tile === "W") {
-        message = tile === "M" ? "やまがあって すすめない。" : "かわが ふかくて わたれない。";
+      // 通れない壁チェック
+      if (tile === "M" || tile === "W" || tile === "B" || tile === "L") {
+        const blockedMessages = {
+          M: "やまがあって すすめない。",
+          W: "かわが ふかくて わたれない。",
+          B: "かたい いしかべで ふさがれている。",
+          L: "あつくて ようがんは わたれない。",
+        };
+        message = blockedMessages[tile];
         render();
         return;
       }
 
-      if ("012345".includes(tile)) {
+      // マップ間ワープ判定
+      if (tile === ">" || tile === "<") {
+        const portal = PORTALS[`${currentMapId}:${nx},${ny}`];
+        if (portal) {
+          currentMapId = portal.toMap;
+          heroPos = { x: portal.x, y: portal.y };
+          message = portal.message;
+          if (saveGame()) {
+            message += "\n（オートセーブしました）";
+          }
+          render();
+        }
+        return;
+      }
+
+      // 敵シンボル判定
+      if (/^\d$/.test(tile) && enemies[Number(tile)]) {
         startBattle(Number(tile), nx, ny);
         return;
       }
 
       heroPos = { x: nx, y: ny };
 
-      if (tile === "H") {
+      if (tile === "H" || tile === "F") {
         hero.hp = hero.maxHp;
         hero.mp = hero.maxMp;
-        message = "やどやで ひとやすみ！ HPと MPが ぜんかいふくした！";
+        message = tile === "H"
+          ? "やどやで ひとやすみ！ HPと MPが ぜんかいふくした！"
+          : "かいふくの いずみで いのった！ HPと MPが ぜんかいふくした！";
         if (saveGame()) {
           message += "\n（オートセーブしました）";
         }
@@ -759,12 +915,16 @@
         phase = "shop";
         message = "たびの しょうにん「なにを かっていくんだい？」";
       } else if (tile === "C") {
-        const reward = CHEST_REWARDS[`${nx},${ny}`];
-        hero.gold += reward.gold;
-        hero.potions += reward.potions;
-        hero.ethers += reward.ethers;
-        map[ny][nx] = ".";
-        message = `たからばこを あけた！ ${reward.text} を てにいれた！`;
+        const reward = CHEST_REWARDS[`${currentMapId}:${nx},${ny}`];
+        currentMap[ny][nx] = ".";
+        if (reward) {
+          hero.gold += reward.gold;
+          hero.potions += reward.potions;
+          hero.ethers += reward.ethers;
+          message = `たからばこを あけた！ ${reward.text} を てにいれた！`;
+        } else {
+          message = "たからばこは からっぽだった。";
+        }
         if (saveGame()) {
           message += "\n（オートセーブしました）";
         }
@@ -778,7 +938,7 @@
     // 戦闘開始
     function startBattle(enemyIdx, x, y) {
       currentEnemyIndex = enemyIdx;
-      currentEnemyPos = { x, y };
+      currentEnemyPos = { x, y, mapId: currentMapId };
       enemy = { ...enemies[enemyIdx], usedRegen: false };
       enemyIconEl.classList.remove("enemy-hit");
       heroWindowEl.classList.remove("hero-damage");
@@ -824,13 +984,17 @@
         message += `\n${enemy.gold} ゴールドを てにいれた！`;
         gainExp(enemy.exp);
 
-        if (currentEnemyPos) {
-          map[currentEnemyPos.y][currentEnemyPos.x] = ".";
+        if (currentEnemyPos && maps[currentEnemyPos.mapId]) {
+          maps[currentEnemyPos.mapId][currentEnemyPos.y][currentEnemyPos.x] = ".";
+        }
+
+        if (currentEnemyIndex === 4) {
+          message += `\nおくに 🏰まおうの しろへの みちが ひらけた！`;
         }
 
         if (enemy.isBoss) {
           phase = "clear";
-          message += `\nすべての まものを たおした！ せかいに へいわが もどった！`;
+          message += `\nまおうを うちたおした！ せかいに へいわが もどった！`;
         } else {
           phase = "win";
           if (saveGame()) {
@@ -921,7 +1085,7 @@
 
       if (enemy.isBoss && !enemy.usedRegen && enemy.hp <= enemy.maxHp / 2) {
         enemy.usedRegen = true;
-        const recover = 35;
+        const recover = 50;
         enemy.hp = Math.min(enemy.maxHp, enemy.hp + recover);
         message += `\n${enemy.name}の やみのさいせい！ HPが ${recover} かいふくした！`;
         phase = "player";
@@ -999,6 +1163,17 @@
         hero.atk += 10;
         boughtIds.push(item.id);
         message = `ゆうしゃのけんを そうびした！ ATKが 10 あがった！`;
+      } else if (item.id === "robe") {
+        hero.maxHp += 35;
+        hero.hp = hero.maxHp;
+        hero.maxMp += 12;
+        hero.mp = hero.maxMp;
+        boughtIds.push(item.id);
+        message = `せいじゃのローブを そうびした！ さいだいHP+35・MP+12 ＆ ぜんかいふく！`;
+      } else if (item.id === "excalibur") {
+        hero.atk += 15;
+        boughtIds.push(item.id);
+        message = `エクスカリバーを そうびした！ ATKが 15 あがった！`;
       }
 
       if (saveGame()) {
@@ -1056,8 +1231,9 @@
 
     function resetGame() {
       hero = { ...INITIAL_HERO };
-      heroPos = { ...START_POS };
-      map = MAP_TEMPLATE.map((row) => row.split(""));
+      currentMapId = "field";
+      heroPos = { ...MAPS.field.startPos };
+      maps = createInitialMaps();
       boughtIds = [];
       currentEnemyIndex = 0;
       currentEnemyPos = null;
