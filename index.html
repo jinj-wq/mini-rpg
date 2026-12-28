@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ミニRPG - ステップ3-1</title>
+  <title>ミニRPG - ステップ3-2</title>
   <style>
     body {
       background: #111;
@@ -25,10 +25,33 @@
       justify-content: space-between;
       align-items: baseline;
     }
+    .hp-label {
+      margin-top: 8px;
+      font-size: 14px;
+    }
+    .bar-wrap {
+      width: 100%;
+      height: 12px;
+      background: #222;
+      border: 1px solid #fff;
+      border-radius: 6px;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+    .enemy-bar {
+      max-width: 240px;
+      margin: 8px auto 0;
+    }
+    .bar-fill {
+      height: 100%;
+      width: 100%;
+      background: #3cd070;
+      transition: width 0.3s ease, background-color 0.3s ease;
+    }
     .hero-stats {
       display: flex;
       gap: 16px;
-      margin-top: 6px;
+      margin-top: 8px;
       font-size: 14px;
     }
     .stage-info {
@@ -42,8 +65,15 @@
       padding: 20px 16px;
     }
     .enemy-icon {
+      display: inline-block;
       font-size: 64px;
       line-height: 1.2;
+      margin-bottom: 6px;
+      transition: opacity 0.4s ease, filter 0.4s ease;
+    }
+    .defeated {
+      opacity: 0.25;
+      filter: grayscale(1);
     }
     .log {
       min-height: 76px;
@@ -73,20 +103,50 @@
       border-color: #ffd700;
       color: #ffd700;
     }
+
+    /* 被ダメージアニメーション */
+    @keyframes shake {
+      0%   { transform: translateX(0); }
+      20%  { transform: translateX(-8px); }
+      40%  { transform: translateX(8px); }
+      60%  { transform: translateX(-5px); }
+      80%  { transform: translateX(5px); }
+      100% { transform: translateX(0); }
+    }
+    @keyframes enemyHit {
+      0%   { transform: translateX(0); opacity: 1; }
+      15%  { transform: translateX(-10px); opacity: 0.3; }
+      30%  { transform: translateX(10px); opacity: 1; }
+      45%  { transform: translateX(-7px); opacity: 0.4; }
+      60%  { transform: translateX(7px); opacity: 1; }
+      80%  { transform: translateX(-3px); opacity: 0.7; }
+      100% { transform: translateX(0); opacity: 1; }
+    }
+    @keyframes damageFlash {
+      0%, 100% { border-color: #fff; background-color: #000; }
+      25%, 75% { border-color: #ff4d4f; background-color: #3a0d0e; }
+    }
+    .enemy-hit {
+      animation: enemyHit 0.38s ease;
+    }
+    .hero-damage {
+      animation: shake 0.35s ease, damageFlash 0.35s ease;
+    }
   </style>
 </head>
 <body>
   <!-- ステータス枠 -->
-  <div class="window">
+  <div class="window" id="heroWindow">
     <div class="hero-top">
       <strong id="heroName"></strong>
       <span>Lv. <span id="heroLv"></span></span>
     </div>
-    <div class="hero-stats">
-      <span>HP: <span id="heroHp"></span> / <span id="heroMaxHp"></span></span>
-      <span>MP: <span id="heroMp"></span> / <span id="heroMaxMp"></span></span>
+    <div class="hp-label">HP: <span id="heroHp"></span> / <span id="heroMaxHp"></span></div>
+    <div class="bar-wrap">
+      <div class="bar-fill" id="heroHpBar"></div>
     </div>
     <div class="hero-stats">
+      <span>MP: <span id="heroMp"></span> / <span id="heroMaxMp"></span></span>
       <span>ATK: <span id="heroAtk"></span></span>
       <span>EXP: <span id="heroExp"></span> / <span id="heroNextExp"></span></span>
     </div>
@@ -97,6 +157,9 @@
     <div class="stage-info" id="stageInfo"></div>
     <div class="enemy-icon" id="enemyIcon"></div>
     <div><strong id="enemyName"></strong> HP: <span id="enemyHp"></span> / <span id="enemyMaxHp"></span></div>
+    <div class="bar-wrap enemy-bar">
+      <div class="bar-fill" id="enemyHpBar"></div>
+    </div>
   </div>
 
   <!-- メッセージ枠 -->
@@ -130,7 +193,7 @@
 
     const enemies = [
       { name: "スライム", icon: "💧", hp: 20, maxHp: 20, atk: 5, exp: 10 },
-      { name: "ゴースト", icon: "👻", hp: 38, maxHp: 38, atk: 9, exp: 20 },
+      { name: "ゴブリン", icon: "👺", hp: 38, maxHp: 38, atk: 9, exp: 20 },
       { name: "ドラゴン", icon: "🐉", hp: 70, maxHp: 70, atk: 14, exp: 50 },
     ];
 
@@ -143,10 +206,12 @@
     let message = "";
 
     // 2. 操作したいHTML要素を取得
+    const heroWindowEl = document.getElementById("heroWindow");
     const heroNameEl = document.getElementById("heroName");
     const heroLvEl = document.getElementById("heroLv");
     const heroHpEl = document.getElementById("heroHp");
     const heroMaxHpEl = document.getElementById("heroMaxHp");
+    const heroHpBarEl = document.getElementById("heroHpBar");
     const heroMpEl = document.getElementById("heroMp");
     const heroMaxMpEl = document.getElementById("heroMaxMp");
     const heroAtkEl = document.getElementById("heroAtk");
@@ -157,6 +222,7 @@
     const enemyNameEl = document.getElementById("enemyName");
     const enemyHpEl = document.getElementById("enemyHp");
     const enemyMaxHpEl = document.getElementById("enemyMaxHp");
+    const enemyHpBarEl = document.getElementById("enemyHpBar");
     const logEl = document.getElementById("log");
     const attackBtn = document.getElementById("attackBtn");
     const magicBtn = document.getElementById("magicBtn");
@@ -164,12 +230,34 @@
     const nextBtn = document.getElementById("nextBtn");
     const retryBtn = document.getElementById("retryBtn");
 
+    // HPバーの幅と色を更新する共通関数
+    function updateHpBar(barEl, current, max) {
+      const ratio = Math.max(0, Math.min(100, (current / max) * 100));
+      barEl.style.width = `${ratio}%`;
+
+      if (ratio > 50) {
+        barEl.style.backgroundColor = "#3cd070"; // 緑
+      } else if (ratio > 20) {
+        barEl.style.backgroundColor = "#f5c542"; // 黄
+      } else {
+        barEl.style.backgroundColor = "#e74c3c"; // 赤
+      }
+    }
+
+    // CSSアニメーションを毎回最初から再生する共通関数
+    function triggerAnim(el, className) {
+      el.classList.remove(className);
+      void el.offsetWidth; // ブラウザに再計算させてアニメーションを巻き戻す
+      el.classList.add(className);
+    }
+
     // 3. データを画面に反映する関数
     function render() {
       heroNameEl.textContent = hero.name;
       heroLvEl.textContent = hero.lv;
       heroHpEl.textContent = hero.hp;
       heroMaxHpEl.textContent = hero.maxHp;
+      updateHpBar(heroHpBarEl, hero.hp, hero.maxHp);
       heroMpEl.textContent = hero.mp;
       heroMaxMpEl.textContent = hero.maxMp;
       heroAtkEl.textContent = hero.atk;
@@ -178,9 +266,11 @@
 
       stageInfoEl.textContent = `STAGE ${currentStage + 1} / ${enemies.length}`;
       enemyIconEl.textContent = enemy.icon;
+      enemyIconEl.classList.toggle("defeated", enemy.hp === 0);
       enemyNameEl.textContent = enemy.name;
       enemyHpEl.textContent = enemy.hp;
       enemyMaxHpEl.textContent = enemy.maxHp;
+      updateHpBar(enemyHpBarEl, enemy.hp, enemy.maxHp);
 
       logEl.textContent = message;
 
@@ -247,6 +337,7 @@
 
       const result = calcDamage(hero.atk, 0.2);
       enemy.hp = Math.max(0, enemy.hp - result.damage);
+      triggerAnim(enemyIconEl, "enemy-hit");
 
       if (result.isCritical) {
         message = `かいしんの いちげき！ ${enemy.name}に ${result.damage} のダメージ！`;
@@ -265,6 +356,7 @@
       const base = 12 + (hero.lv - 1) * 4;
       const damage = base + Math.floor(Math.random() * 5);
       enemy.hp = Math.max(0, enemy.hp - damage);
+      triggerAnim(enemyIconEl, "enemy-hit");
       message = `${hero.name}は ファイアを となえた！ ${enemy.name}に ${damage} のダメージ！`;
 
       endPlayerTurn();
@@ -291,6 +383,7 @@
 
       const result = calcDamage(enemy.atk);
       hero.hp = Math.max(0, hero.hp - result.damage);
+      triggerAnim(heroWindowEl, "hero-damage");
       message += `\n${enemy.name}の こうげき！ ${hero.name}は ${result.damage} のダメージをうけた！`;
 
       if (hero.hp === 0) {
@@ -309,6 +402,8 @@
 
       currentStage += 1;
       enemy = { ...enemies[currentStage] };
+      enemyIconEl.classList.remove("enemy-hit");
+      heroWindowEl.classList.remove("hero-damage");
       phase = "player";
       message = `${enemy.name}が あらわれた！`;
       render();
@@ -319,6 +414,8 @@
       hero = { ...INITIAL_HERO };
       currentStage = 0;
       enemy = { ...enemies[currentStage] };
+      enemyIconEl.classList.remove("enemy-hit");
+      heroWindowEl.classList.remove("hero-damage");
       phase = "player";
       message = `${enemy.name}が あらわれた！`;
       render();
