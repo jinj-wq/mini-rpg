@@ -3,21 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ミニRPG - ステップ3-4</title>
+  <title>ミニRPG - ステップ4-1（マップ探索）</title>
   <style>
     body {
       background: #111;
       color: #fff;
       font-family: sans-serif;
       max-width: 420px;
-      margin: 24px auto;
-      padding: 0 16px;
+      margin: 16px auto;
+      padding: 0 12px;
     }
     .window {
       border: 2px solid #fff;
       border-radius: 8px;
-      padding: 16px;
-      margin-bottom: 12px;
+      padding: 14px;
+      margin-bottom: 10px;
       background: #000;
     }
     .boss-window {
@@ -35,7 +35,7 @@
       font-weight: bold;
     }
     .hp-label {
-      margin-top: 8px;
+      margin-top: 6px;
       font-size: 14px;
     }
     .bar-wrap {
@@ -60,10 +60,48 @@
     .hero-stats {
       display: flex;
       flex-wrap: wrap;
-      gap: 12px;
-      margin-top: 8px;
+      gap: 10px;
+      margin-top: 6px;
       font-size: 13px;
     }
+
+    /* 2Dマップ */
+    .map-grid {
+      display: grid;
+      grid-template-columns: repeat(9, 1fr);
+      gap: 2px;
+      background: #222;
+      padding: 2px;
+      border-radius: 6px;
+    }
+    .tile {
+      aspect-ratio: 1 / 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      border-radius: 3px;
+      user-select: none;
+    }
+    .tile-grass { background: #234d20; }
+    .tile-path { background: #7d6242; }
+    .tile-mountain { background: #4a4a52; }
+    .tile-water { background: #1e4e79; }
+    .tile-inn { background: #2f6f4e; }
+    .tile-shop { background: #6b5320; }
+    .tile-boss { background: #2d1240; }
+    .hero-tile {
+      box-shadow: inset 0 0 0 2px #ffd700;
+      font-size: 22px;
+    }
+    .map-legend {
+      margin-top: 8px;
+      font-size: 12px;
+      color: #bbb;
+      text-align: center;
+    }
+
+    /* 敵・ショップ・ログ */
     .stage-info {
       font-size: 12px;
       color: #aaa;
@@ -105,19 +143,35 @@
       padding-left: 4px;
     }
     .log {
-      min-height: 82px;
-      line-height: 1.6;
+      min-height: 70px;
+      line-height: 1.55;
       white-space: pre-line;
+      font-size: 14px;
     }
+
+    /* ボタン・十字キー */
     .item-row {
       display: flex;
       gap: 8px;
     }
-    .item-row[hidden] {
+    .item-row[hidden],
+    .dpad[hidden] {
       display: none;
     }
     .item-row button {
       font-size: 14px;
+    }
+    .dpad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      max-width: 240px;
+      margin: 0 auto;
+    }
+    .dpad button {
+      margin-top: 0;
+      padding: 12px 0;
+      font-size: 20px;
     }
     button {
       width: 100%;
@@ -130,6 +184,7 @@
       border: 2px solid #fff;
       border-radius: 6px;
       cursor: pointer;
+      touch-action: manipulation;
     }
     button:active {
       background: #333;
@@ -174,7 +229,7 @@
   </style>
 </head>
 <body>
-  <!-- ステータス枠 -->
+  <!-- ステータス枠（常時表示） -->
   <div class="window" id="heroWindow">
     <div class="hero-top">
       <div><strong id="heroName"></strong> <span>Lv. <span id="heroLv"></span></span></div>
@@ -192,8 +247,14 @@
     </div>
   </div>
 
+  <!-- マップ枠 -->
+  <div class="window" id="mapWindow">
+    <div class="map-grid" id="mapGrid"></div>
+    <div class="map-legend">🏠やどや 🪙みせ 🎁たから 👿まおう</div>
+  </div>
+
   <!-- 敵表示枠 -->
-  <div class="window enemy-area" id="enemyWindow">
+  <div class="window enemy-area" id="enemyWindow" hidden>
     <div class="stage-info" id="stageInfo"></div>
     <div class="enemy-icon" id="enemyIcon"></div>
     <div><strong id="enemyName"></strong> HP: <span id="enemyHp"></span> / <span id="enemyMaxHp"></span></div>
@@ -213,15 +274,27 @@
 
   <!-- コマンド枠 -->
   <div class="window">
-    <button id="attackBtn">▶ たたかう</button>
-    <button id="magicBtn">▶ まほう（MP 4）</button>
-    <button id="healBtn">▶ かいふく（MP 3）</button>
-    <div class="item-row" id="itemRow">
+    <!-- 探索用十字キー -->
+    <div class="dpad" id="dpad">
+      <div></div>
+      <button id="upBtn" aria-label="うえ">↑</button>
+      <div></div>
+      <button id="leftBtn" aria-label="ひだり">←</button>
+      <button id="downBtn" aria-label="した">↓</button>
+      <button id="rightBtn" aria-label="みぎ">→</button>
+    </div>
+
+    <!-- 戦闘用コマンド -->
+    <button id="attackBtn" hidden>▶ たたかう</button>
+    <button id="magicBtn" hidden>▶ まほう（MP 4）</button>
+    <button id="healBtn" hidden>▶ かいふく（MP 3）</button>
+    <div class="item-row" id="itemRow" hidden>
       <button id="potionBtn"></button>
       <button id="etherBtn"></button>
     </div>
-    <button id="shopBtn" class="accent-btn" hidden>▶ ショップへ よる</button>
-    <button id="nextBtn" class="accent-btn" hidden>▶ つぎの てきへ</button>
+
+    <!-- 共通切り替えボタン -->
+    <button id="toMapBtn" class="accent-btn" hidden>▶ マップへ もどる</button>
     <button id="retryBtn" hidden>▶ さいしょから</button>
   </div>
 
@@ -229,6 +302,29 @@
     // 1. 定数・初期データ（マスターデータ）
     const MAGIC_COST = 4;
     const HEAL_COST = 3;
+
+    // 9×9 のマップ定義
+    // M:山, W:川, .:草原, P:道, H:宿屋, S:ショップ, C:宝箱, 0〜5:敵シンボル
+    const MAP_TEMPLATE = [
+      "MMMMMMMMM",
+      "MHPSWMM5M",
+      "M.P.WMM4M",
+      "MM0MWMCPM",
+      "MCP.W..PM",
+      "MM1MW3MMM",
+      "M.P.P2..M",
+      "M...WM.CM",
+      "MMMMMMMMM",
+    ];
+
+    const START_POS = { x: 1, y: 2 };
+
+    // 宝箱の中身（キーは "x,y"）
+    const CHEST_REWARDS = {
+      "1,4": { gold: 40, potions: 1, ethers: 0, text: "40 G と やくそう 1こ" },
+      "7,7": { gold: 70, potions: 0, ethers: 1, text: "70 G と せいすい 1こ" },
+      "6,3": { gold: 100, potions: 1, ethers: 1, text: "100 G と やくそう・せいすい 各1こ" },
+    };
 
     const INITIAL_HERO = {
       name: "ゆうしゃ",
@@ -285,11 +381,14 @@
 
     // プレイ中に変わる状態
     let hero = { ...INITIAL_HERO };
+    let heroPos = { ...START_POS };
+    let map = [];
     let boughtIds = [];
-    let currentStage = 0;
-    let enemy = { ...enemies[currentStage], usedRegen: false };
-    // phase: "player" | "enemy" | "win" | "shop" | "gameover" | "clear"
-    let phase = "player";
+    let currentEnemyIndex = 0;
+    let currentEnemyPos = null;
+    let enemy = { ...enemies[0], usedRegen: false };
+    // phase: "map" | "player" | "enemy" | "win" | "shop" | "gameover" | "clear"
+    let phase = "map";
     let message = "";
 
     // 2. 操作したいHTML要素を取得
@@ -306,6 +405,8 @@
     const heroMagicBonusEl = document.getElementById("heroMagicBonus");
     const heroExpEl = document.getElementById("heroExp");
     const heroNextExpEl = document.getElementById("heroNextExp");
+    const mapWindowEl = document.getElementById("mapWindow");
+    const mapGridEl = document.getElementById("mapGrid");
     const enemyWindowEl = document.getElementById("enemyWindow");
     const stageInfoEl = document.getElementById("stageInfo");
     const enemyIconEl = document.getElementById("enemyIcon");
@@ -316,14 +417,18 @@
     const shopWindowEl = document.getElementById("shopWindow");
     const shopItemsEl = document.getElementById("shopItems");
     const logEl = document.getElementById("log");
+    const dpadEl = document.getElementById("dpad");
+    const upBtn = document.getElementById("upBtn");
+    const leftBtn = document.getElementById("leftBtn");
+    const downBtn = document.getElementById("downBtn");
+    const rightBtn = document.getElementById("rightBtn");
     const attackBtn = document.getElementById("attackBtn");
     const magicBtn = document.getElementById("magicBtn");
     const healBtn = document.getElementById("healBtn");
     const itemRowEl = document.getElementById("itemRow");
     const potionBtn = document.getElementById("potionBtn");
     const etherBtn = document.getElementById("etherBtn");
-    const shopBtn = document.getElementById("shopBtn");
-    const nextBtn = document.getElementById("nextBtn");
+    const toMapBtn = document.getElementById("toMapBtn");
     const retryBtn = document.getElementById("retryBtn");
 
     // HPバーの幅と色を更新する共通関数
@@ -332,11 +437,11 @@
       barEl.style.width = `${ratio}%`;
 
       if (ratio > 50) {
-        barEl.style.backgroundColor = "#3cd070"; // 緑
+        barEl.style.backgroundColor = "#3cd070";
       } else if (ratio > 20) {
-        barEl.style.backgroundColor = "#f5c542"; // 黄
+        barEl.style.backgroundColor = "#f5c542";
       } else {
-        barEl.style.backgroundColor = "#e74c3c"; // 赤
+        barEl.style.backgroundColor = "#e74c3c";
       }
     }
 
@@ -345,6 +450,52 @@
       el.classList.remove(className);
       void el.offsetWidth;
       el.classList.add(className);
+    }
+
+    // 2次元配列からマップ画面を描画する関数
+    function renderMap() {
+      mapGridEl.innerHTML = "";
+
+      for (let y = 0; y < map.length; y++) {
+        for (let x = 0; x < map[y].length; x++) {
+          const tile = map[y][x];
+          const cell = document.createElement("div");
+          cell.className = "tile";
+
+          if (tile === "M") {
+            cell.classList.add("tile-mountain");
+            cell.textContent = "⛰️";
+          } else if (tile === "W") {
+            cell.classList.add("tile-water");
+            cell.textContent = "🌊";
+          } else if (tile === "P") {
+            cell.classList.add("tile-path");
+          } else if (tile === "H") {
+            cell.classList.add("tile-inn");
+            cell.textContent = "🏠";
+          } else if (tile === "S") {
+            cell.classList.add("tile-shop");
+            cell.textContent = "🪙";
+          } else if (tile === "C") {
+            cell.classList.add("tile-grass");
+            cell.textContent = "🎁";
+          } else if ("012345".includes(tile)) {
+            const idx = Number(tile);
+            cell.classList.add(enemies[idx].isBoss ? "tile-boss" : "tile-grass");
+            cell.textContent = enemies[idx].icon;
+          } else {
+            cell.classList.add("tile-grass");
+          }
+
+          // プレイヤーがいるマスは勇者アイコンを上に表示
+          if (x === heroPos.x && y === heroPos.y) {
+            cell.classList.add("hero-tile");
+            cell.textContent = "🧝";
+          }
+
+          mapGridEl.appendChild(cell);
+        }
+      }
     }
 
     // ショップの商品ボタンを配列から生成する関数
@@ -360,342 +511,4 @@
 
         const btn = document.createElement("button");
         btn.disabled = isSoldOut || !canAfford;
-        btn.textContent = isSoldOut
-          ? `▶ ${item.name}（うりきれ）`
-          : `▶ ${item.name}（${item.price} G）`;
-        btn.addEventListener("click", () => buyItem(item));
-
-        const desc = document.createElement("div");
-        desc.className = "shop-desc";
-        desc.textContent = item.desc;
-
-        wrap.appendChild(btn);
-        wrap.appendChild(desc);
-        shopItemsEl.appendChild(wrap);
-      });
-    }
-
-    // 3. データを画面に反映する関数
-    function render() {
-      heroNameEl.textContent = hero.name;
-      heroLvEl.textContent = hero.lv;
-      heroGoldEl.textContent = hero.gold;
-      heroHpEl.textContent = hero.hp;
-      heroMaxHpEl.textContent = hero.maxHp;
-      updateHpBar(heroHpBarEl, hero.hp, hero.maxHp);
-      heroMpEl.textContent = hero.mp;
-      heroMaxMpEl.textContent = hero.maxMp;
-      heroAtkEl.textContent = hero.atk;
-      heroMagicBonusEl.textContent = hero.magicBonus;
-      heroExpEl.textContent = hero.exp;
-      heroNextExpEl.textContent = hero.nextExp;
-
-      const isShop = phase === "shop";
-      enemyWindowEl.hidden = isShop;
-      enemyWindowEl.classList.toggle("boss-window", Boolean(enemy.isBoss));
-      shopWindowEl.hidden = !isShop;
-
-      stageInfoEl.textContent = enemy.isBoss
-        ? `STAGE ${currentStage + 1} / ${enemies.length} ★ LAST BOSS`
-        : `STAGE ${currentStage + 1} / ${enemies.length}`;
-      stageInfoEl.classList.toggle("boss-badge", Boolean(enemy.isBoss));
-
-      enemyIconEl.textContent = enemy.icon;
-      enemyIconEl.classList.toggle("defeated", enemy.hp === 0);
-      enemyNameEl.textContent = enemy.name;
-      enemyHpEl.textContent = enemy.hp;
-      enemyMaxHpEl.textContent = enemy.maxHp;
-      updateHpBar(enemyHpBarEl, enemy.hp, enemy.maxHp);
-
-      if (isShop) {
-        renderShop();
-      }
-
-      logEl.textContent = message;
-
-      attackBtn.hidden = isShop;
-      magicBtn.hidden = isShop;
-      healBtn.hidden = isShop;
-      itemRowEl.hidden = isShop;
-
-      potionBtn.textContent = `やくそう（${hero.potions}）`;
-      etherBtn.textContent = `せいすい（${hero.ethers}）`;
-
-      const isActionLocked = phase !== "player";
-      attackBtn.disabled = isActionLocked;
-      magicBtn.disabled = isActionLocked || hero.mp < MAGIC_COST;
-      healBtn.disabled = isActionLocked || hero.mp < HEAL_COST;
-      potionBtn.disabled = isActionLocked || hero.potions <= 0;
-      etherBtn.disabled = isActionLocked || hero.ethers <= 0;
-
-      shopBtn.hidden = phase !== "win";
-      nextBtn.hidden = phase !== "win" && phase !== "shop";
-      retryBtn.hidden = phase !== "gameover" && phase !== "clear";
-    }
-
-    // ダメージ計算（ブレ幅 -2〜+2、指定確率で会心2倍）
-    function calcDamage(baseAtk, critRate = 0) {
-      const spread = Math.floor(Math.random() * 5) - 2;
-      const baseDamage = Math.max(1, baseAtk + spread);
-      const isCritical = Math.random() < critRate;
-      const damage = isCritical ? baseDamage * 2 : baseDamage;
-      return { damage, isCritical };
-    }
-
-    // 経験値の獲得とレベルアップ判定
-    function gainExp(amount) {
-      hero.exp += amount;
-      message += `\nけいけんちを ${amount} てにいれた！`;
-
-      while (hero.exp >= hero.nextExp) {
-        hero.exp -= hero.nextExp;
-        hero.lv += 1;
-        hero.nextExp += 10;
-        hero.maxHp += 10;
-        hero.maxMp += 4;
-        hero.atk += 3;
-        hero.hp = hero.maxHp;
-        hero.mp = hero.maxMp;
-        message += `\nレベルが ${hero.lv} に あがった！ HPと MPが ぜんかいふくした！`;
-      }
-    }
-
-    // 自分のターン終了時の共通処理
-    function endPlayerTurn() {
-      if (enemy.hp === 0) {
-        message += `\n${enemy.name}を たおした！`;
-        hero.gold += enemy.gold;
-        message += `\n${enemy.gold} ゴールドを てにいれた！`;
-        gainExp(enemy.exp);
-
-        if (currentStage >= enemies.length - 1) {
-          phase = "clear";
-          message += `\nすべての まものを たおした！ せかいに へいわが もどった！`;
-        } else {
-          phase = "win";
-        }
-
-        render();
-        return;
-      }
-
-      phase = "enemy";
-      render();
-      setTimeout(enemyAttack, 800);
-    }
-
-    // 4-1. 「たたかう」コマンド
-    function attack() {
-      if (phase !== "player") return;
-
-      const result = calcDamage(hero.atk, 0.2);
-      enemy.hp = Math.max(0, enemy.hp - result.damage);
-      triggerAnim(enemyIconEl, "enemy-hit");
-
-      if (result.isCritical) {
-        message = `かいしんの いちげき！ ${enemy.name}に ${result.damage} のダメージ！`;
-      } else {
-        message = `${hero.name}の こうげき！ ${enemy.name}に ${result.damage} のダメージ！`;
-      }
-
-      endPlayerTurn();
-    }
-
-    // 4-2. 「まほう」コマンド（レベル・ゆびわに応じて威力アップ）
-    function castMagic() {
-      if (phase !== "player" || hero.mp < MAGIC_COST) return;
-
-      hero.mp -= MAGIC_COST;
-      const base = 12 + (hero.lv - 1) * 4 + hero.magicBonus;
-      const damage = base + Math.floor(Math.random() * 5);
-      enemy.hp = Math.max(0, enemy.hp - damage);
-      triggerAnim(enemyIconEl, "enemy-hit");
-      message = `${hero.name}は ファイアを となえた！ ${enemy.name}に ${damage} のダメージ！`;
-
-      endPlayerTurn();
-    }
-
-    // 4-3. 「かいふく」コマンド（レベル・ゆびわに応じて回復量アップ）
-    function castHeal() {
-      if (phase !== "player" || hero.mp < HEAL_COST) return;
-
-      hero.mp -= HEAL_COST;
-      const base = 12 + (hero.lv - 1) * 4 + hero.magicBonus;
-      const healAmount = base + Math.floor(Math.random() * 5);
-      const prevHp = hero.hp;
-      hero.hp = Math.min(hero.maxHp, hero.hp + healAmount);
-      const actualHeal = hero.hp - prevHp;
-      message = `${hero.name}は ヒールを となえた！ HPが ${actualHeal} かいふくした！`;
-
-      endPlayerTurn();
-    }
-
-    // 4-4. 「やくそう」を使う
-    function usePotion() {
-      if (phase !== "player" || hero.potions <= 0) return;
-
-      hero.potions -= 1;
-      const prevHp = hero.hp;
-      hero.hp = Math.min(hero.maxHp, hero.hp + 25);
-      const actualHeal = hero.hp - prevHp;
-      message = `${hero.name}は やくそうを つかった！ HPが ${actualHeal} かいふくした！`;
-
-      endPlayerTurn();
-    }
-
-    // 4-5. 「せいすい」を使う
-    function useEther() {
-      if (phase !== "player" || hero.ethers <= 0) return;
-
-      hero.ethers -= 1;
-      const prevMp = hero.mp;
-      hero.mp = Math.min(hero.maxMp, hero.mp + 10);
-      const actualMp = hero.mp - prevMp;
-      message = `${hero.name}は せいすいを のんだ！ MPが ${actualMp} かいふくした！`;
-
-      endPlayerTurn();
-    }
-
-    // 5. 敵の行動処理（特殊攻撃・ボス回復に対応）
-    function enemyAttack() {
-      if (phase !== "enemy") return;
-
-      // ラスボス限定：HPが半分以下になったら1度だけ回復する
-      if (enemy.isBoss && !enemy.usedRegen && enemy.hp <= enemy.maxHp / 2) {
-        enemy.usedRegen = true;
-        const recover = 35;
-        enemy.hp = Math.min(enemy.maxHp, enemy.hp + recover);
-        message += `\n${enemy.name}の やみのさいせい！ HPが ${recover} かいふくした！`;
-        phase = "player";
-        render();
-        return;
-      }
-
-      const sp = enemy.special;
-      const useSpecial = sp && Math.random() < sp.rate;
-      let totalDamage = 0;
-
-      if (useSpecial && sp.type === "drain") {
-        // きゅうけつ：ダメージ＋与ダメの半分回復
-        const dmg = calcDamage(enemy.atk).damage;
-        totalDamage = dmg;
-        const drainHp = Math.max(3, Math.floor(dmg / 2));
-        enemy.hp = Math.min(enemy.maxHp, enemy.hp + drainHp);
-        message += `\n${enemy.name}の ${sp.name}！ ${dmg} のダメージ＆HPを ${drainHp} かいふく！`;
-      } else if (useSpecial && sp.type === "double") {
-        // 2れんぞくこうげき：弱めの攻撃を2回
-        const hitAtk = Math.floor(enemy.atk * 0.65);
-        const dmg1 = calcDamage(hitAtk).damage;
-        const dmg2 = calcDamage(hitAtk).damage;
-        totalDamage = dmg1 + dmg2;
-        message += `\n${enemy.name}の ${sp.name}！ ${dmg1} と ${dmg2} のダメージ！`;
-      } else if (useSpecial && sp.type === "heavy") {
-        // 強攻撃（つうこん・かえんのいき・ダークフレア）
-        const dmg = calcDamage(Math.round(enemy.atk * sp.power)).damage;
-        totalDamage = dmg;
-        message += `\n${enemy.name}の ${sp.name}！ ${hero.name}は ${dmg} の大ダメージ！`;
-      } else {
-        // 通常攻撃
-        const dmg = calcDamage(enemy.atk).damage;
-        totalDamage = dmg;
-        message += `\n${enemy.name}の こうげき！ ${hero.name}は ${dmg} のダメージをうけた！`;
-      }
-
-      hero.hp = Math.max(0, hero.hp - totalDamage);
-      triggerAnim(heroWindowEl, "hero-damage");
-
-      if (hero.hp === 0) {
-        message += `\n${hero.name}は たおれてしまった……`;
-        phase = "gameover";
-      } else {
-        phase = "player";
-      }
-
-      render();
-    }
-
-    // 6. ショップを開く・購入する
-    function openShop() {
-      if (phase !== "win") return;
-
-      phase = "shop";
-      message = "たびの しょうにん「なにを かっていくんだい？」";
-      render();
-    }
-
-    function buyItem(item) {
-      if (phase !== "shop") return;
-      if (item.oneTime && boughtIds.includes(item.id)) return;
-      if (hero.gold < item.price) return;
-
-      hero.gold -= item.price;
-
-      if (item.id === "potion") {
-        hero.potions += 1;
-        message = `やくそうを かった！（のこり ${hero.potions}こ）`;
-      } else if (item.id === "ether") {
-        hero.ethers += 1;
-        message = `せいすいを かった！（のこり ${hero.ethers}こ）`;
-      } else if (item.id === "sword") {
-        hero.atk += 5;
-        boughtIds.push(item.id);
-        message = `はがねのつるぎを そうびした！ ATKが 5 あがった！`;
-      } else if (item.id === "ring") {
-        hero.magicBonus += 6;
-        boughtIds.push(item.id);
-        message = `まりょくのゆびわを そうびした！ まほう・かいふくが +6！`;
-      } else if (item.id === "bracelet") {
-        hero.maxHp += 25;
-        hero.hp = hero.maxHp;
-        boughtIds.push(item.id);
-        message = `いのちのうでわを そうびした！ さいだいHPが +25 ＆ ぜんかいふく！`;
-      } else if (item.id === "heroSword") {
-        hero.atk += 10;
-        boughtIds.push(item.id);
-        message = `ゆうしゃのけんを そうびした！ ATKが 10 あがった！`;
-      }
-
-      render();
-    }
-
-    // 7. 次の敵へ進む処理
-    function nextStage() {
-      if (phase !== "win" && phase !== "shop") return;
-
-      currentStage += 1;
-      enemy = { ...enemies[currentStage], usedRegen: false };
-      enemyIconEl.classList.remove("enemy-hit");
-      heroWindowEl.classList.remove("hero-damage");
-      phase = "player";
-      message = enemy.isBoss
-        ? `おそろしい けはい…… ${enemy.name}が あらわれた！`
-        : `${enemy.name}が あらわれた！`;
-      render();
-    }
-
-    // 8. 最初からやり直す処理
-    function resetGame() {
-      hero = { ...INITIAL_HERO };
-      boughtIds = [];
-      currentStage = 0;
-      enemy = { ...enemies[currentStage], usedRegen: false };
-      enemyIconEl.classList.remove("enemy-hit");
-      heroWindowEl.classList.remove("hero-damage");
-      phase = "player";
-      message = `${enemy.name}が あらわれた！`;
-      render();
-    }
-
-    // 9. ボタンに処理をひもづけてゲーム開始
-    attackBtn.addEventListener("click", attack);
-    magicBtn.addEventListener("click", castMagic);
-    healBtn.addEventListener("click", castHeal);
-    potionBtn.addEventListener("click", usePotion);
-    etherBtn.addEventListener("click", useEther);
-    shopBtn.addEventListener("click", openShop);
-    nextBtn.addEventListener("click", nextStage);
-    retryBtn.addEventListener("click", resetGame);
-    resetGame();
-  </script>
-</body>
-</html>
+        btn.textContent = is
