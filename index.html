@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ミニRPG - ステップ2-2</title>
+  <title>ミニRPG - ステップ2-3</title>
   <style>
     body {
       background: #111;
@@ -19,6 +19,11 @@
       padding: 16px;
       margin-bottom: 12px;
       background: #000;
+    }
+    .hero-stats {
+      display: flex;
+      gap: 16px;
+      margin-top: 6px;
     }
     .enemy-area {
       text-align: center;
@@ -57,7 +62,11 @@
 <body>
   <!-- ステータス枠 -->
   <div class="window">
-    <div><strong id="heroName"></strong> HP: <span id="heroHp"></span> / <span id="heroMaxHp"></span></div>
+    <div><strong id="heroName"></strong></div>
+    <div class="hero-stats">
+      <span>HP: <span id="heroHp"></span> / <span id="heroMaxHp"></span></span>
+      <span>MP: <span id="heroMp"></span> / <span id="heroMaxMp"></span></span>
+    </div>
   </div>
 
   <!-- 敵表示枠 -->
@@ -72,12 +81,16 @@
   <!-- コマンド枠 -->
   <div class="window">
     <button id="attackBtn">▶ たたかう</button>
+    <button id="magicBtn">▶ まほう（MP 4）</button>
+    <button id="healBtn">▶ かいふく（MP 3）</button>
     <button id="retryBtn" hidden>▶ もういちど戦う</button>
   </div>
 
   <script>
-    // 1. ゲームのデータ（状態）
-    const hero = { name: "ゆうしゃ", hp: 30, maxHp: 30, atk: 8 };
+    // 1. ゲームのデータ（状態）とコスト定数
+    const MAGIC_COST = 4;
+    const HEAL_COST = 3;
+    const hero = { name: "ゆうしゃ", hp: 30, maxHp: 30, mp: 12, maxMp: 12, atk: 8 };
     const enemy = { name: "スライム", icon: "💧", hp: 20, maxHp: 20, atk: 5 };
     let isBattleOver = false;
     let isEnemyTurn = false;
@@ -87,12 +100,16 @@
     const heroNameEl = document.getElementById("heroName");
     const heroHpEl = document.getElementById("heroHp");
     const heroMaxHpEl = document.getElementById("heroMaxHp");
+    const heroMpEl = document.getElementById("heroMp");
+    const heroMaxMpEl = document.getElementById("heroMaxMp");
     const enemyIconEl = document.getElementById("enemyIcon");
     const enemyNameEl = document.getElementById("enemyName");
     const enemyHpEl = document.getElementById("enemyHp");
     const enemyMaxHpEl = document.getElementById("enemyMaxHp");
     const logEl = document.getElementById("log");
     const attackBtn = document.getElementById("attackBtn");
+    const magicBtn = document.getElementById("magicBtn");
+    const healBtn = document.getElementById("healBtn");
     const retryBtn = document.getElementById("retryBtn");
 
     // 3. データを画面に反映する関数
@@ -100,6 +117,8 @@
       heroNameEl.textContent = hero.name;
       heroHpEl.textContent = hero.hp;
       heroMaxHpEl.textContent = hero.maxHp;
+      heroMpEl.textContent = hero.mp;
+      heroMaxMpEl.textContent = hero.maxMp;
 
       enemyIconEl.textContent = enemy.icon;
       enemyNameEl.textContent = enemy.name;
@@ -107,7 +126,11 @@
       enemyMaxHpEl.textContent = enemy.maxHp;
 
       logEl.textContent = message;
-      attackBtn.disabled = isBattleOver || isEnemyTurn;
+
+      const isActionLocked = isBattleOver || isEnemyTurn;
+      attackBtn.disabled = isActionLocked;
+      magicBtn.disabled = isActionLocked || hero.mp < MAGIC_COST;
+      healBtn.disabled = isActionLocked || hero.mp < HEAL_COST;
       retryBtn.hidden = !isBattleOver;
     }
 
@@ -120,11 +143,25 @@
       return { damage, isCritical };
     }
 
-    // 4. 「たたかう」を押したときの処理（ゆうしゃのターン）
+    // 自分のターン終了時の共通処理（勝利判定 → 敵のターン予約）
+    function endPlayerTurn() {
+      if (enemy.hp === 0) {
+        message += `\n${enemy.name}を たおした！ 勝利！`;
+        isBattleOver = true;
+        render();
+        return;
+      }
+
+      isEnemyTurn = true;
+      render();
+      setTimeout(enemyAttack, 800);
+    }
+
+    // 4-1. 「たたかう」コマンド
     function attack() {
       if (isBattleOver || isEnemyTurn) return;
 
-      const result = calcDamage(hero.atk, 0.2); // 20%で会心の一撃
+      const result = calcDamage(hero.atk, 0.2);
       enemy.hp = Math.max(0, enemy.hp - result.damage);
 
       if (result.isCritical) {
@@ -133,24 +170,40 @@
         message = `${hero.name}の こうげき！ ${enemy.name}に ${result.damage} のダメージ！`;
       }
 
-      if (enemy.hp === 0) {
-        message += `\n${enemy.name}を たおした！ 勝利！`;
-        isBattleOver = true;
-        render();
-        return;
-      }
+      endPlayerTurn();
+    }
 
-      // 敵のターンへ移る（800ミリ秒 = 0.8秒後に反撃）
-      isEnemyTurn = true;
-      render();
-      setTimeout(enemyAttack, 800);
+    // 4-2. 「まほう」コマンド（MP4消費・12〜16ダメージ）
+    function castMagic() {
+      if (isBattleOver || isEnemyTurn || hero.mp < MAGIC_COST) return;
+
+      hero.mp -= MAGIC_COST;
+      const damage = 12 + Math.floor(Math.random() * 5);
+      enemy.hp = Math.max(0, enemy.hp - damage);
+      message = `${hero.name}は ファイアを となえた！ ${enemy.name}に ${damage} のダメージ！`;
+
+      endPlayerTurn();
+    }
+
+    // 4-3. 「かいふく」コマンド（MP3消費・HP12〜16回復）
+    function castHeal() {
+      if (isBattleOver || isEnemyTurn || hero.mp < HEAL_COST) return;
+
+      hero.mp -= HEAL_COST;
+      const healAmount = 12 + Math.floor(Math.random() * 5);
+      const prevHp = hero.hp;
+      hero.hp = Math.min(hero.maxHp, hero.hp + healAmount);
+      const actualHeal = hero.hp - prevHp;
+      message = `${hero.name}は ヒールを となえた！ HPが ${actualHeal} かいふくした！`;
+
+      endPlayerTurn();
     }
 
     // 5. 敵の反撃処理（敵のターン）
     function enemyAttack() {
       if (isBattleOver) return;
 
-      const result = calcDamage(enemy.atk); // 第2引数を省略 → 会心率0
+      const result = calcDamage(enemy.atk);
       hero.hp = Math.max(0, hero.hp - result.damage);
       message += `\n${enemy.name}の こうげき！ ${hero.name}は ${result.damage} のダメージをうけた！`;
 
@@ -166,6 +219,7 @@
     // 6. 最初からやり直す処理
     function resetBattle() {
       hero.hp = hero.maxHp;
+      hero.mp = hero.maxMp;
       enemy.hp = enemy.maxHp;
       isBattleOver = false;
       isEnemyTurn = false;
@@ -175,6 +229,8 @@
 
     // 7. ボタンに処理をひもづけてゲーム開始
     attackBtn.addEventListener("click", attack);
+    magicBtn.addEventListener("click", castMagic);
+    healBtn.addEventListener("click", castHeal);
     retryBtn.addEventListener("click", resetBattle);
     resetBattle();
   </script>
