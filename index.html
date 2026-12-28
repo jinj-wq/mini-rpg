@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>三つの封印と、黒き城 - ステップ5-2</title>
+  <title>三つの封印と、黒き城 - ステップ5-2（20×20拡張版）</title>
   <style>
     body {
       background: #111;
@@ -70,6 +70,10 @@
     .mini-btn.enc-on {
       border-color: #f59e0b;
       color: #fde68a;
+    }
+    .mini-btn.map-open {
+      border-color: #38bdf8;
+      color: #7dd3fc;
     }
 
     /* パーティカード */
@@ -179,16 +183,29 @@
       color: #d4d4d8;
     }
 
-    /* 2Dマップ */
+    /* 2Dマップ（9×9スクロール表示） */
+    .map-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
     .map-title {
-      font-size: 14px;
+      font-size: 13px;
       font-weight: bold;
-      text-align: center;
-      margin-bottom: 8px;
-      letter-spacing: 1px;
+      letter-spacing: 0.5px;
     }
     .castle-title {
       color: #e879f9;
+    }
+    .map-subrow {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: #aaa;
+      flex-shrink: 0;
     }
     .map-grid {
       display: grid;
@@ -230,6 +247,62 @@
       box-shadow: inset 0 0 0 2px #ffd700;
       font-size: 22px;
     }
+
+    /* 20×20 全体ミニマップ */
+    .minimap-panel {
+      margin-top: 8px;
+      padding: 8px;
+      border: 1px solid #555;
+      border-radius: 6px;
+      background: #0d0d12;
+    }
+    .minimap-title {
+      font-size: 11px;
+      color: #7dd3fc;
+      text-align: center;
+      margin-bottom: 6px;
+      font-weight: bold;
+    }
+    .minimap-grid {
+      display: grid;
+      grid-template-columns: repeat(20, 1fr);
+      gap: 1px;
+      max-width: 240px;
+      margin: 0 auto;
+      background: #1a1a1f;
+      padding: 2px;
+      border-radius: 4px;
+    }
+    .mm-cell {
+      aspect-ratio: 1 / 1;
+      border-radius: 1px;
+    }
+    .mm-grass { background: #275923; }
+    .mm-path { background: #9c794e; }
+    .mm-mountain { background: #5a5a66; }
+    .mm-water { background: #2563eb; }
+    .mm-floor { background: #3f3a4a; }
+    .mm-wall { background: #60586e; }
+    .mm-lava { background: #c2410c; }
+    .mm-carpet { background: #991b1b; }
+    .mm-inn { background: #22c55e; }
+    .mm-shop { background: #f59e0b; }
+    .mm-npc { background: #38bdf8; }
+    .mm-chest { background: #fde047; }
+    .mm-enemy { background: #ef4444; }
+    .mm-portal { background: #a855f7; }
+    .mm-hero {
+      background: #ffffff;
+      box-shadow: 0 0 0 1px #ffd700;
+    }
+    .minimap-legend {
+      margin-top: 6px;
+      font-size: 10px;
+      color: #bbb;
+      text-align: center;
+      line-height: 1.4;
+    }
+
     .map-legend {
       margin-top: 8px;
       font-size: 11px;
@@ -467,6 +540,7 @@
     .save-row[hidden],
     .dpad[hidden],
     .submenu[hidden],
+    .minimap-panel[hidden],
     .member-card[hidden],
     .seal-badge[hidden],
     .defend-badge[hidden],
@@ -568,10 +642,24 @@
     </div>
   </div>
 
-  <!-- マップ枠 -->
+  <!-- マップ枠（20×20ワールドを9×9カメラで表示） -->
   <div class="window" id="mapWindow">
-    <div class="map-title" id="mapTitle"></div>
+    <div class="map-header">
+      <div class="map-title" id="mapTitle"></div>
+      <div class="map-subrow">
+        <span id="coordText"></span>
+        <button id="worldMapBtn" class="mini-btn" type="button">🗺 全体</button>
+      </div>
+    </div>
     <div class="map-grid" id="mapGrid"></div>
+
+    <!-- 20×20 全体ミニマップ（トグル表示） -->
+    <div class="minimap-panel" id="worldMapPanel" hidden>
+      <div class="minimap-title">全体マップ（20×20）</div>
+      <div class="minimap-grid" id="minimapGrid"></div>
+      <div class="minimap-legend">□自分 ■緑:やど/泉 ■橙:みせ ■黄:宝箱 ■赤:敵 ■紫:出口</div>
+    </div>
+
     <div class="map-legend" id="mapLegend"></div>
     <div class="save-status" id="saveStatus"></div>
   </div>
@@ -668,10 +756,11 @@
 
   <script>
     // 1. 定数・マスターデータ
-    const SAVE_KEY = "miniRpgSave_v3";
-    const SAVE_VERSION = 3;
+    const SAVE_KEY = "miniRpgSave_v4";
+    const SAVE_VERSION = 4;
     const MUTE_KEY = "miniRpgMute_v1";
     const ENC_KEY = "miniRpgEncounter_v1";
+    const VIEW_SIZE = 9; // 画面に表示する切り出しサイズ（9×9）
 
     const ELEMENT_META = {
       fire: "🔥",
@@ -730,24 +819,36 @@
       ],
     };
 
-    // マップ定義
+    // マップ定義（20×20）
     const MAPS = {
       field: {
         name: "🌿 第1章：はじまりの そうげん",
         legend: "🏠やど 🪙みせ 👴村長 🛡️門番 🏰しろへ",
         floorClass: "tile-grass",
         isCastle: false,
-        startPos: { x: 2, y: 2 },
+        startPos: { x: 4, y: 2 },
         template: [
-          "MMMMMMMMM",
-          "MHPSWMM>M",
-          "MEPNWMM4M",
-          "MM0MWMCPM",
-          "MCP.W..PM",
-          "MM1MW3MMM",
-          "M.P.G2..M",
-          "M...WM.CM",
-          "MMMMMMMMM",
+          //01234567890123456789
+          "MMMMMMMMMMMMMMMMMMMM", // y=0
+          "M.H.P.S.WM......M>MM", // y=1
+          "M.E.P.N.WM..MM..M4MM", // y=2
+          "M..PP...WM..MMC..PMM", // y=3
+          "M...P...WM..MM...P.M", // y=4
+          "M...P.0.WM.......P.M", // y=5
+          "M.C.P...WM..MMM..P.M", // y=6
+          "M...PPP.WM..M3...P.M", // y=7
+          "M.MM..P.WM..M.MM.P.M", // y=8
+          "M.MM..P.WM..M.MC.P.M", // y=9
+          "M...PPPPGP..PPPPPP.M", // y=10
+          "M.1.P...WM..P....P.M", // y=11
+          "M...P...WM..P.MM...M", // y=12
+          "M.M.P..MWM..P.MM.C.M", // y=13
+          "M.M.P..MWM..P......M", // y=14
+          "M.C.P..MWM..PPP.2..M", // y=15
+          "M...P..MWM..M...MM.M", // y=16
+          "M...PPP.WM..M..C...M", // y=17
+          "M.......WM.........M", // y=18
+          "MMMMMMMMMMMMMMMMMMMM", // y=19
         ],
       },
       castle: {
@@ -755,42 +856,59 @@
         legend: "🚪そうげんへ ⛲いずみ 🎁たから 👿まおう",
         floorClass: "tile-floor",
         isCastle: true,
-        startPos: { x: 4, y: 7 },
+        startPos: { x: 9, y: 18 },
         template: [
-          "BBBBBBBBB",
-          "BLLL7LLLB",
-          "BBBB6BBBB",
-          "BC..D..CB",
-          "B.B.D.B.B",
-          "B.F.5...B",
-          "B.LLDLL.B",
-          "BBB<DBBBB",
-          "BBBBBBBBB",
+          //01234567890123456789
+          "BBBBBBBBBBBBBBBBBBBB", // y=0
+          "BLLLLLLLLBLLLLLLLLLB", // y=1
+          "BLLLLLL..7..LLLLLLLB", // y=2
+          "BLLLLLL..D..LLLLLLLB", // y=3
+          "BBBBBBBBB6BBBBBBBBBB", // y=4
+          "B.C..B...D...B..C..B", // y=5
+          "B.BB.B.B.D.B.B.BB..B", // y=6
+          "B....B.B.D.B.B.....B", // y=7
+          "B.LL...B.D.B...LL..B", // y=8
+          "B.LL.B...D...B.LL..B", // y=9
+          "BBBB.BBB.D.BBB.BBBBB", // y=10
+          "BC...B...5...B....CB", // y=11
+          "B.BB.B.B.D.B.B.BB..B", // y=12
+          "B.F..B.B.D.B.B.....B", // y=13
+          "B.BB.B...D...B.BB..B", // y=14
+          "B....LL..D..LL.....B", // y=15
+          "B.BBBBBBBDBBBBBBBB.B", // y=16
+          "B........D.........B", // y=17
+          "BBBBBBBB<DBBBBBBBBBB", // y=18
+          "BBBBBBBBBBBBBBBBBBBB", // y=19
         ],
       },
     };
 
     const PORTALS = {
-      "field:7,1": {
+      "field:17,1": {
         toMap: "castle",
-        x: 4,
-        y: 7,
+        x: 9,
+        y: 18,
         message: "まおうの しろに たどりついた！\nつめたい風が ながれてくる……",
       },
-      "castle:3,7": {
+      "castle:8,18": {
         toMap: "field",
-        x: 7,
-        y: 2,
+        x: 17,
+        y: 3,
         message: "はじまりの そうげんへ もどった。",
       },
     };
 
     const CHEST_REWARDS = {
-      "field:1,4": { gold: 40, potions: 1, ethers: 0, text: "40 G と やくそう 1こ" },
-      "field:7,7": { gold: 70, potions: 0, ethers: 1, text: "70 G と せいすい 1こ" },
-      "field:6,3": { gold: 100, potions: 1, ethers: 1, text: "100 G と やくそう・せいすい 各1こ" },
-      "castle:1,3": { gold: 120, potions: 2, ethers: 0, text: "120 G と やくそう 2こ" },
-      "castle:7,3": { gold: 150, potions: 0, ethers: 2, text: "150 G と せいすい 2こ" },
+      "field:2,6": { gold: 40, potions: 1, ethers: 0, text: "40 G と やくそう 1こ" },
+      "field:2,15": { gold: 60, potions: 0, ethers: 1, text: "60 G と せいすい 1こ" },
+      "field:14,3": { gold: 100, potions: 1, ethers: 1, text: "100 G と やくそう・せいすい 各1こ" },
+      "field:15,9": { gold: 80, potions: 2, ethers: 0, text: "80 G と やくそう 2こ" },
+      "field:17,13": { gold: 90, potions: 0, ethers: 1, text: "90 G と せいすい 1こ" },
+      "field:15,17": { gold: 120, potions: 1, ethers: 1, text: "120 G と やくそう・せいすい 各1こ" },
+      "castle:1,11": { gold: 140, potions: 2, ethers: 0, text: "140 G と やくそう 2こ" },
+      "castle:18,11": { gold: 150, potions: 0, ethers: 2, text: "150 G と せいすい 2こ" },
+      "castle:2,5": { gold: 180, potions: 2, ethers: 1, text: "180 G と やくそう 2こ・せいすい 1こ" },
+      "castle:16,5": { gold: 200, potions: 1, ethers: 2, text: "200 G と やくそう 1こ・せいすい 2こ" },
     };
 
     const INITIAL_HERO = {
@@ -892,13 +1010,13 @@
       },
     };
 
-    // エリア別ランダムエンカウント表
+    // エリア別ランダムエンカウント表（20×20座標対応）
     function pickRandomEnemyTemplate(mapId, x, y) {
-      // 村の安全地帯では出現しない
-      if (mapId === "field" && x <= 3 && y <= 2) return null;
+      // 村の安全地帯（やど・みせ・村長・ミナ周辺）では出現しない
+      if (mapId === "field" && x <= 7 && y <= 3) return null;
 
       let pool = [];
-      if (mapId === "field" && x <= 4) {
+      if (mapId === "field" && x <= 8) {
         pool = [enemies[0], RANDOM_ENEMIES.goblin, enemies[1]];
       } else if (mapId === "field") {
         pool = [enemies[2], RANDOM_ENEMIES.lizard, enemies[3], RANDOM_ENEMIES.shadow];
@@ -936,6 +1054,7 @@
     let currentEnemyPos = null;
     let isRandomBattle = false;
     let stepsSinceBattle = 0;
+    let showWorldMap = false;
     let enemy = { ...enemies[0], usedRegen: false };
     // phase: "map" | "dialogue" | "player" | "enemy" | "win" | "shop" | "gameover" | "clear"
     let phase = "map";
@@ -986,7 +1105,11 @@
     const minaMagicBonusEl = document.getElementById("minaMagicBonus");
     const mapWindowEl = document.getElementById("mapWindow");
     const mapTitleEl = document.getElementById("mapTitle");
+    const coordTextEl = document.getElementById("coordText");
+    const worldMapBtn = document.getElementById("worldMapBtn");
     const mapGridEl = document.getElementById("mapGrid");
+    const worldMapPanelEl = document.getElementById("worldMapPanel");
+    const minimapGridEl = document.getElementById("minimapGrid");
     const mapLegendEl = document.getElementById("mapLegend");
     const saveStatusEl = document.getElementById("saveStatus");
     const enemyWindowEl = document.getElementById("enemyWindow");
@@ -1369,7 +1492,6 @@
     function startActorTurn(actorKey) {
       activeActor = actorKey;
       battleMenuMode = "main";
-      // 自分のターンが回ってきたら防御状態を解除
       if (actorKey === "hero") heroDefending = false;
       if (actorKey === "mina") minaDefending = false;
     }
@@ -1452,18 +1574,76 @@
       el.classList.add(className);
     }
 
+    function renderMinimap(currentMap, mapDef) {
+      const mapH = currentMap.length;
+      const mapW = currentMap[0].length;
+      minimapGridEl.style.gridTemplateColumns = `repeat(${mapW}, 1fr)`;
+      minimapGridEl.innerHTML = "";
+
+      for (let y = 0; y < mapH; y++) {
+        for (let x = 0; x < mapW; x++) {
+          const tile = currentMap[y][x];
+          const dot = document.createElement("div");
+          dot.className = "mm-cell";
+
+          if (x === heroPos.x && y === heroPos.y) {
+            dot.classList.add("mm-hero");
+          } else if (tile === "M") {
+            dot.classList.add("mm-mountain");
+          } else if (tile === "W") {
+            dot.classList.add("mm-water");
+          } else if (tile === "P") {
+            dot.classList.add("mm-path");
+          } else if (tile === "B") {
+            dot.classList.add("mm-wall");
+          } else if (tile === "L") {
+            dot.classList.add("mm-lava");
+          } else if (tile === "D") {
+            dot.classList.add("mm-carpet");
+          } else if (tile === "H" || tile === "F") {
+            dot.classList.add("mm-inn");
+          } else if (tile === "S") {
+            dot.classList.add("mm-shop");
+          } else if (tile === "E" || tile === "N" || tile === "G") {
+            dot.classList.add("mm-npc");
+          } else if (tile === "C") {
+            dot.classList.add("mm-chest");
+          } else if (tile === ">" || tile === "<") {
+            dot.classList.add("mm-portal");
+          } else if (/^\d$/.test(tile)) {
+            dot.classList.add("mm-enemy");
+          } else {
+            dot.classList.add(mapDef.isCastle ? "mm-floor" : "mm-grass");
+          }
+
+          minimapGridEl.appendChild(dot);
+        }
+      }
+    }
+
     function renderMap() {
       const mapDef = MAPS[currentMapId];
       const currentMap = maps[currentMapId];
+      const mapH = currentMap.length;
+      const mapW = currentMap[0].length;
+      const viewW = Math.min(VIEW_SIZE, mapW);
+      const viewH = Math.min(VIEW_SIZE, mapH);
+      const startX = Math.max(0, Math.min(mapW - viewW, heroPos.x - Math.floor(viewW / 2)));
+      const startY = Math.max(0, Math.min(mapH - viewH, heroPos.y - Math.floor(viewH / 2)));
 
       mapTitleEl.textContent = mapDef.name;
       mapTitleEl.classList.toggle("castle-title", mapDef.isCastle);
+      coordTextEl.textContent = `X:${heroPos.x} Y:${heroPos.y}`;
+      worldMapBtn.textContent = showWorldMap ? "🗺 閉じる" : "🗺 全体";
+      worldMapBtn.classList.toggle("map-open", showWorldMap);
       mapLegendEl.textContent = mapDef.legend;
       mapWindowEl.classList.toggle("castle-window", mapDef.isCastle);
+
+      mapGridEl.style.gridTemplateColumns = `repeat(${viewW}, 1fr)`;
       mapGridEl.innerHTML = "";
 
-      for (let y = 0; y < currentMap.length; y++) {
-        for (let x = 0; x < currentMap[y].length; x++) {
+      for (let y = startY; y < startY + viewH; y++) {
+        for (let x = startX; x < startX + viewW; x++) {
           const tile = currentMap[y][x];
           const cell = document.createElement("div");
           cell.className = "tile";
@@ -1525,6 +1705,11 @@
 
           mapGridEl.appendChild(cell);
         }
+      }
+
+      worldMapPanelEl.hidden = !showWorldMap;
+      if (showWorldMap) {
+        renderMinimap(currentMap, mapDef);
       }
     }
 
@@ -1812,7 +1997,7 @@
           },
         ], () => {
           phase = "map";
-          message = "たんさくを つづけよう！";
+          message = "たんさくを つづけよう！（🗺 全体 でマップ確認もできる）";
           render();
         });
       } else {
@@ -1928,7 +2113,7 @@
           flags.bridgeOpened = true;
           hero.potions += 1;
           maps[currentMapId][y][x] = "P";
-          maps[currentMapId][7][3] = "G";
+          maps[currentMapId][11][7] = "G";
           playSe("chest");
           phase = "map";
           message = "門番兵士が 橋をあけてくれた！ やくそう 1こ をもらった！";
@@ -2101,10 +2286,10 @@
         return;
       }
 
-      // 通常床（ランダムエンカウント判定）
+      // 通常床（ランダムエンカウント判定：広いマップ向けにやや穏やか）
       stepsSinceBattle += 1;
-      const encRate = currentMapId === "castle" ? 0.28 : 0.24;
-      if (encounterEnabled && stepsSinceBattle >= 2 && Math.random() < encRate) {
+      const encRate = currentMapId === "castle" ? 0.18 : 0.16;
+      if (encounterEnabled && stepsSinceBattle >= 3 && Math.random() < encRate) {
         const template = pickRandomEnemyTemplate(currentMapId, nx, ny);
         if (template) {
           beginRandomBattle(template);
@@ -2247,7 +2432,6 @@
 
       const leveledUp = gainExp(enemy.exp);
 
-      // ランダム戦ではマップ上のシンボルは消さない
       if (!isRandomBattle && currentEnemyPos && maps[currentEnemyPos.mapId]) {
         maps[currentEnemyPos.mapId][currentEnemyPos.y][currentEnemyPos.x] = ".";
       }
@@ -2649,7 +2833,7 @@
           },
         ], () => {
           phase = "clear";
-          message = `🎉 ステップ5-2 クリア！（そうぐう討伐・固定ふくめ ${battlesWon}勝）\n（つぎは ステップ5-3：第2章『きりのもり』・3人目の仲間『ガイル』を予定！）`;
+          message = `🎉 ステップ5-2（20×20拡張版）クリア！（${battlesWon}勝）\n（つぎは ステップ5-3：第2章『きりのもり』・3人目の仲間『ガイル』を予定！）`;
           render();
         }, "battle");
         return;
@@ -2675,6 +2859,7 @@
       currentEnemyPos = null;
       isRandomBattle = false;
       stepsSinceBattle = 0;
+      showWorldMap = false;
       heroDefending = false;
       minaDefending = false;
       battleMenuMode = "main";
@@ -2703,6 +2888,12 @@
     // 14. イベント登録
     encToggleBtn.addEventListener("click", toggleEncounter);
     muteBtn.addEventListener("click", toggleMute);
+    worldMapBtn.addEventListener("click", () => {
+      if (phase !== "map") return;
+      showWorldMap = !showWorldMap;
+      playSe("step");
+      render();
+    });
     upBtn.addEventListener("click", () => moveHero(0, -1));
     downBtn.addEventListener("click", () => moveHero(0, 1));
     leftBtn.addEventListener("click", () => moveHero(-1, 0));
@@ -2754,7 +2945,11 @@
         return;
       }
       if (phase !== "map") return;
-      if (key === "arrowup" || key === "w") {
+      if (key === "m") {
+        showWorldMap = !showWorldMap;
+        playSe("step");
+        render();
+      } else if (key === "arrowup" || key === "w") {
         e.preventDefault();
         moveHero(0, -1);
       } else if (key === "arrowdown" || key === "s") {
