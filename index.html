@@ -511,4 +511,417 @@
 
         const btn = document.createElement("button");
         btn.disabled = isSoldOut || !canAfford;
-        btn.textContent = is
+        btn.textContent = isSoldOut
+          ? `▶ ${item.name}（うりきれ）`
+          : `▶ ${item.name}（${item.price} G）`;
+        btn.addEventListener("click", () => buyItem(item));
+
+        const desc = document.createElement("div");
+        desc.className = "shop-desc";
+        desc.textContent = item.desc;
+
+        wrap.appendChild(btn);
+        wrap.appendChild(desc);
+        shopItemsEl.appendChild(wrap);
+      });
+    }
+
+    // 3. データを画面に反映する関数
+    function render() {
+      heroNameEl.textContent = hero.name;
+      heroLvEl.textContent = hero.lv;
+      heroGoldEl.textContent = hero.gold;
+      heroHpEl.textContent = hero.hp;
+      heroMaxHpEl.textContent = hero.maxHp;
+      updateHpBar(heroHpBarEl, hero.hp, hero.maxHp);
+      heroMpEl.textContent = hero.mp;
+      heroMaxMpEl.textContent = hero.maxMp;
+      heroAtkEl.textContent = hero.atk;
+      heroMagicBonusEl.textContent = hero.magicBonus;
+      heroExpEl.textContent = hero.exp;
+      heroNextExpEl.textContent = hero.nextExp;
+
+      const isMap = phase === "map";
+      const isShop = phase === "shop";
+      const isBattle = !isMap && !isShop;
+
+      mapWindowEl.hidden = !isMap;
+      enemyWindowEl.hidden = !isBattle;
+      shopWindowEl.hidden = !isShop;
+
+      if (isMap) {
+        renderMap();
+      } else if (isShop) {
+        renderShop();
+      }
+
+      enemyWindowEl.classList.toggle("boss-window", Boolean(enemy.isBoss));
+      stageInfoEl.textContent = enemy.isBoss
+        ? `★ LAST BOSS`
+        : `BATTLE ${currentEnemyIndex + 1} / ${enemies.length}`;
+      stageInfoEl.classList.toggle("boss-badge", Boolean(enemy.isBoss));
+
+      enemyIconEl.textContent = enemy.icon;
+      enemyIconEl.classList.toggle("defeated", enemy.hp === 0);
+      enemyNameEl.textContent = enemy.name;
+      enemyHpEl.textContent = enemy.hp;
+      enemyMaxHpEl.textContent = enemy.maxHp;
+      updateHpBar(enemyHpBarEl, enemy.hp, enemy.maxHp);
+
+      logEl.textContent = message;
+
+      dpadEl.hidden = !isMap;
+      attackBtn.hidden = !isBattle;
+      magicBtn.hidden = !isBattle;
+      healBtn.hidden = !isBattle;
+      itemRowEl.hidden = !isBattle;
+
+      potionBtn.textContent = `やくそう（${hero.potions}）`;
+      etherBtn.textContent = `せいすい（${hero.ethers}）`;
+
+      const isActionLocked = phase !== "player";
+      attackBtn.disabled = isActionLocked;
+      magicBtn.disabled = isActionLocked || hero.mp < MAGIC_COST;
+      healBtn.disabled = isActionLocked || hero.mp < HEAL_COST;
+      potionBtn.disabled = isActionLocked || hero.potions <= 0;
+      etherBtn.disabled = isActionLocked || hero.ethers <= 0;
+
+      toMapBtn.hidden = phase !== "win" && phase !== "shop";
+      retryBtn.hidden = phase !== "gameover" && phase !== "clear";
+    }
+
+    // 4. マップ移動と当たり判定
+    function moveHero(dx, dy) {
+      if (phase !== "map") return;
+
+      const nx = heroPos.x + dx;
+      const ny = heroPos.y + dy;
+
+      // マップ外チェック
+      if (ny < 0 || ny >= map.length || nx < 0 || nx >= map[0].length) return;
+
+      const tile = map[ny][nx];
+
+      // 壁（山・川）チェック
+      if (tile === "M" || tile === "W") {
+        message = tile === "M" ? "やまがあって すすめない。" : "かわが ふかくて わたれない。";
+        render();
+        return;
+      }
+
+      // 敵シンボルにぶつかったら戦闘開始（プレイヤーは手前で止まる）
+      if ("012345".includes(tile)) {
+        startBattle(Number(tile), nx, ny);
+        return;
+      }
+
+      // 通れるマスなら移動確定
+      heroPos = { x: nx, y: ny };
+
+      if (tile === "H") {
+        hero.hp = hero.maxHp;
+        hero.mp = hero.maxMp;
+        message = "やどやで ひとやすみ！ HPと MPが ぜんかいふくした！";
+      } else if (tile === "S") {
+        phase = "shop";
+        message = "たびの しょうにん「なにを かっていくんだい？」";
+      } else if (tile === "C") {
+        const reward = CHEST_REWARDS[`${nx},${ny}`];
+        hero.gold += reward.gold;
+        hero.potions += reward.potions;
+        hero.ethers += reward.ethers;
+        map[ny][nx] = "."; // 開けた宝箱は消える
+        message = `たからばこを あけた！ ${reward.text} を てにいれた！`;
+      } else {
+        message = "たんさくちゅう……";
+      }
+
+      render();
+    }
+
+    // 戦闘開始
+    function startBattle(enemyIdx, x, y) {
+      currentEnemyIndex = enemyIdx;
+      currentEnemyPos = { x, y };
+      enemy = { ...enemies[enemyIdx], usedRegen: false };
+      enemyIconEl.classList.remove("enemy-hit");
+      heroWindowEl.classList.remove("hero-damage");
+      phase = "player";
+      message = enemy.isBoss
+        ? `おそろしい けはい…… ${enemy.name}が あらわれた！`
+        : `${enemy.name}が あらわれた！`;
+      render();
+    }
+
+    // ダメージ計算
+    function calcDamage(baseAtk, critRate = 0) {
+      const spread = Math.floor(Math.random() * 5) - 2;
+      const baseDamage = Math.max(1, baseAtk + spread);
+      const isCritical = Math.random() < critRate;
+      const damage = isCritical ? baseDamage * 2 : baseDamage;
+      return { damage, isCritical };
+    }
+
+    // 経験値の獲得とレベルアップ判定
+    function gainExp(amount) {
+      hero.exp += amount;
+      message += `\nけいけんちを ${amount} てにいれた！`;
+
+      while (hero.exp >= hero.nextExp) {
+        hero.exp -= hero.nextExp;
+        hero.lv += 1;
+        hero.nextExp += 10;
+        hero.maxHp += 10;
+        hero.maxMp += 4;
+        hero.atk += 3;
+        hero.hp = hero.maxHp;
+        hero.mp = hero.maxMp;
+        message += `\nレベルが ${hero.lv} に あがった！ HPと MPが ぜんかいふくした！`;
+      }
+    }
+
+    // 自分のターン終了時の共通処理
+    function endPlayerTurn() {
+      if (enemy.hp === 0) {
+        message += `\n${enemy.name}を たおした！`;
+        hero.gold += enemy.gold;
+        message += `\n${enemy.gold} ゴールドを てにいれた！`;
+        gainExp(enemy.exp);
+
+        if (currentEnemyPos) {
+          map[currentEnemyPos.y][currentEnemyPos.x] = ".";
+        }
+
+        if (enemy.isBoss) {
+          phase = "clear";
+          message += `\nすべての まものを たおした！ せかいに へいわが もどった！`;
+        } else {
+          phase = "win";
+        }
+
+        render();
+        return;
+      }
+
+      phase = "enemy";
+      render();
+      setTimeout(enemyAttack, 800);
+    }
+
+    // 5. 戦闘コマンド
+    function attack() {
+      if (phase !== "player") return;
+
+      const result = calcDamage(hero.atk, 0.2);
+      enemy.hp = Math.max(0, enemy.hp - result.damage);
+      triggerAnim(enemyIconEl, "enemy-hit");
+
+      if (result.isCritical) {
+        message = `かいしんの いちげき！ ${enemy.name}に ${result.damage} のダメージ！`;
+      } else {
+        message = `${hero.name}の こうげき！ ${enemy.name}に ${result.damage} のダメージ！`;
+      }
+
+      endPlayerTurn();
+    }
+
+    function castMagic() {
+      if (phase !== "player" || hero.mp < MAGIC_COST) return;
+
+      hero.mp -= MAGIC_COST;
+      const base = 12 + (hero.lv - 1) * 4 + hero.magicBonus;
+      const damage = base + Math.floor(Math.random() * 5);
+      enemy.hp = Math.max(0, enemy.hp - damage);
+      triggerAnim(enemyIconEl, "enemy-hit");
+      message = `${hero.name}は ファイアを となえた！ ${enemy.name}に ${damage} のダメージ！`;
+
+      endPlayerTurn();
+    }
+
+    function castHeal() {
+      if (phase !== "player" || hero.mp < HEAL_COST) return;
+
+      hero.mp -= HEAL_COST;
+      const base = 12 + (hero.lv - 1) * 4 + hero.magicBonus;
+      const healAmount = base + Math.floor(Math.random() * 5);
+      const prevHp = hero.hp;
+      hero.hp = Math.min(hero.maxHp, hero.hp + healAmount);
+      const actualHeal = hero.hp - prevHp;
+      message = `${hero.name}は ヒールを となえた！ HPが ${actualHeal} かいふくした！`;
+
+      endPlayerTurn();
+    }
+
+    function usePotion() {
+      if (phase !== "player" || hero.potions <= 0) return;
+
+      hero.potions -= 1;
+      const prevHp = hero.hp;
+      hero.hp = Math.min(hero.maxHp, hero.hp + 25);
+      const actualHeal = hero.hp - prevHp;
+      message = `${hero.name}は やくそうを つかった！ HPが ${actualHeal} かいふくした！`;
+
+      endPlayerTurn();
+    }
+
+    function useEther() {
+      if (phase !== "player" || hero.ethers <= 0) return;
+
+      hero.ethers -= 1;
+      const prevMp = hero.mp;
+      hero.mp = Math.min(hero.maxMp, hero.mp + 10);
+      const actualMp = hero.mp - prevMp;
+      message = `${hero.name}は せいすいを のんだ！ MPが ${actualMp} かいふくした！`;
+
+      endPlayerTurn();
+    }
+
+    // 6. 敵の行動処理
+    function enemyAttack() {
+      if (phase !== "enemy") return;
+
+      if (enemy.isBoss && !enemy.usedRegen && enemy.hp <= enemy.maxHp / 2) {
+        enemy.usedRegen = true;
+        const recover = 35;
+        enemy.hp = Math.min(enemy.maxHp, enemy.hp + recover);
+        message += `\n${enemy.name}の やみのさいせい！ HPが ${recover} かいふくした！`;
+        phase = "player";
+        render();
+        return;
+      }
+
+      const sp = enemy.special;
+      const useSpecial = sp && Math.random() < sp.rate;
+      let totalDamage = 0;
+
+      if (useSpecial && sp.type === "drain") {
+        const dmg = calcDamage(enemy.atk).damage;
+        totalDamage = dmg;
+        const drainHp = Math.max(3, Math.floor(dmg / 2));
+        enemy.hp = Math.min(enemy.maxHp, enemy.hp + drainHp);
+        message += `\n${enemy.name}の ${sp.name}！ ${dmg} のダメージ＆HPを ${drainHp} かいふく！`;
+      } else if (useSpecial && sp.type === "double") {
+        const hitAtk = Math.floor(enemy.atk * 0.65);
+        const dmg1 = calcDamage(hitAtk).damage;
+        const dmg2 = calcDamage(hitAtk).damage;
+        totalDamage = dmg1 + dmg2;
+        message += `\n${enemy.name}の ${sp.name}！ ${dmg1} と ${dmg2} のダメージ！`;
+      } else if (useSpecial && sp.type === "heavy") {
+        const dmg = calcDamage(Math.round(enemy.atk * sp.power)).damage;
+        totalDamage = dmg;
+        message += `\n${enemy.name}の ${sp.name}！ ${hero.name}は ${dmg} の大ダメージ！`;
+      } else {
+        const dmg = calcDamage(enemy.atk).damage;
+        totalDamage = dmg;
+        message += `\n${enemy.name}の こうげき！ ${hero.name}は ${dmg} のダメージをうけた！`;
+      }
+
+      hero.hp = Math.max(0, hero.hp - totalDamage);
+      triggerAnim(heroWindowEl, "hero-damage");
+
+      if (hero.hp === 0) {
+        message += `\n${enemy.name}に やられてしまった……`;
+        phase = "gameover";
+      } else {
+        phase = "player";
+      }
+
+      render();
+    }
+
+    // 7. ショップ購入
+    function buyItem(item) {
+      if (phase !== "shop") return;
+      if (item.oneTime && boughtIds.includes(item.id)) return;
+      if (hero.gold < item.price) return;
+
+      hero.gold -= item.price;
+
+      if (item.id === "potion") {
+        hero.potions += 1;
+        message = `やくそうを かった！（のこり ${hero.potions}こ）`;
+      } else if (item.id === "ether") {
+        hero.ethers += 1;
+        message = `せいすいを かった！（のこり ${hero.ethers}こ）`;
+      } else if (item.id === "sword") {
+        hero.atk += 5;
+        boughtIds.push(item.id);
+        message = `はがねのつるぎを そうびした！ ATKが 5 あがった！`;
+      } else if (item.id === "ring") {
+        hero.magicBonus += 6;
+        boughtIds.push(item.id);
+        message = `まりょくのゆびわを そうびした！ まほう・かいふくが +6！`;
+      } else if (item.id === "bracelet") {
+        hero.maxHp += 25;
+        hero.hp = hero.maxHp;
+        boughtIds.push(item.id);
+        message = `いのちのうでわを そうびした！ さいだいHPが +25 ＆ ぜんかいふく！`;
+      } else if (item.id === "heroSword") {
+        hero.atk += 10;
+        boughtIds.push(item.id);
+        message = `ゆうしゃのけんを そうびした！ ATKが 10 あがった！`;
+      }
+
+      render();
+    }
+
+    // 8. マップへ戻る・ゲームリセット
+    function returnToMap() {
+      if (phase !== "win" && phase !== "shop") return;
+
+      message = phase === "shop" ? "みせを あとにした。" : "マップを たんさくしよう！";
+      phase = "map";
+      render();
+    }
+
+    function resetGame() {
+      hero = { ...INITIAL_HERO };
+      heroPos = { ...START_POS };
+      map = MAP_TEMPLATE.map((row) => row.split(""));
+      boughtIds = [];
+      currentEnemyIndex = 0;
+      currentEnemyPos = null;
+      enemy = { ...enemies[0], usedRegen: false };
+      enemyIconEl.classList.remove("enemy-hit");
+      heroWindowEl.classList.remove("hero-damage");
+      phase = "map";
+      message = "まおうを たおす たびが はじまる！\nまず みなみの スライムを たおそう。";
+      render();
+    }
+
+    // 9. イベント登録（PCキーボード＋ボタン操作）
+    upBtn.addEventListener("click", () => moveHero(0, -1));
+    downBtn.addEventListener("click", () => moveHero(0, 1));
+    leftBtn.addEventListener("click", () => moveHero(-1, 0));
+    rightBtn.addEventListener("click", () => moveHero(1, 0));
+
+    window.addEventListener("keydown", (e) => {
+      if (phase !== "map") return;
+      const key = e.key.toLowerCase();
+      if (key === "arrowup" || key === "w") {
+        e.preventDefault();
+        moveHero(0, -1);
+      } else if (key === "arrowdown" || key === "s") {
+        e.preventDefault();
+        moveHero(0, 1);
+      } else if (key === "arrowleft" || key === "a") {
+        e.preventDefault();
+        moveHero(-1, 0);
+      } else if (key === "arrowright" || key === "d") {
+        e.preventDefault();
+        moveHero(1, 0);
+      }
+    });
+
+    attackBtn.addEventListener("click", attack);
+    magicBtn.addEventListener("click", castMagic);
+    healBtn.addEventListener("click", castHeal);
+    potionBtn.addEventListener("click", usePotion);
+    etherBtn.addEventListener("click", useEther);
+    toMapBtn.addEventListener("click", returnToMap);
+    retryBtn.addEventListener("click", resetGame);
+
+    resetGame();
+  </script>
+</body>
+</html>
