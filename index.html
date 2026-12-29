@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>三つの封印と、黒き城 - ステップ5-3（第2章＆本格装備）</title>
+  <title>三つの封印と、黒き城 - 第3章（ほのおのどうくつ・溶岩宮）</title>
   <style>
     body {
       background: #111;
@@ -29,6 +29,11 @@
       border-color: #34d399;
       box-shadow: 0 0 12px rgba(52, 211, 153, 0.25);
       background: #061410;
+    }
+    .volcano-window {
+      border-color: #f97316;
+      box-shadow: 0 0 14px rgba(249, 115, 22, 0.3);
+      background: #1a0b06;
     }
     .party-header {
       display: flex;
@@ -59,6 +64,20 @@
       border-color: #38bdf8;
       background: #0c4a6e;
       color: #bae6fd;
+    }
+    .seal-flame {
+      border-color: #fb923c;
+      background: #7c2d12;
+      color: #fed7aa;
+    }
+    .party-guard-badge {
+      font-size: 10px;
+      padding: 2px 5px;
+      border-radius: 4px;
+      border: 1px solid #38bdf8;
+      background: #0c4a6e;
+      color: #bae6fd;
+      font-weight: bold;
     }
     .mini-btn {
       width: auto;
@@ -130,6 +149,7 @@
     .badge-def { background: #0c4a6e; color: #7dd3fc; border-color: #38bdf8; }
     .badge-poison { background: #3b0764; color: #e9d5ff; border-color: #a855f7; }
     .badge-sleep { background: #1e293b; color: #cbd5e1; border-color: #64748b; }
+    .badge-burn { background: #7c2d12; color: #fed7aa; border-color: #fb923c; }
     .hp-label { margin-top: 4px; font-size: 10px; }
     .bar-wrap {
       width: 100%;
@@ -163,6 +183,7 @@
     .map-title { font-size: 12px; font-weight: bold; }
     .castle-title { color: #e879f9; }
     .forest-title { color: #6ee7b7; }
+    .volcano-title { color: #fdba74; }
     .map-subrow { display: flex; align-items: center; gap: 5px; font-size: 11px; color: #aaa; }
     .map-grid {
       display: grid;
@@ -195,6 +216,11 @@
     .tile-swamp { background: #3f2854; }
     .tile-ruin-wall { background: #475569; }
     .tile-gate { background: #713f12; }
+    .tile-seal-gate { background: #581c87; }
+    .tile-volcano-floor { background: #3a1e16; }
+    .tile-volcano-wall { background: #271510; }
+    .tile-scorch { background: #9a3412; }
+    .tile-ice-switch { background: #0e7490; }
     .tile-floor { background: #2e2a36; }
     .tile-wall { background: #4b4456; }
     .tile-lava { background: #7c2d12; }
@@ -228,6 +254,9 @@
     .mm-forest { background: #1e4230; }
     .mm-tree { background: #0f2418; }
     .mm-swamp { background: #6b21a8; }
+    .mm-volcano { background: #4c2319; }
+    .mm-volcano-wall { background: #271510; }
+    .mm-scorch { background: #ea580c; }
     .mm-path { background: #9c794e; }
     .mm-mountain { background: #5a5a66; }
     .mm-water { background: #2563eb; }
@@ -267,7 +296,7 @@
     .slot-info { font-size: 12px; line-height: 1.35; }
     .slot-label { color: #93c5fd; font-size: 11px; font-weight: bold; }
     .slot-card button { width: auto; margin-top: 0; padding: 6px 10px; font-size: 12px; }
-    .equip-list { max-height: 230px; overflow-y: auto; padding-right: 2px; }
+    .equip-list, .shop-list { max-height: 250px; overflow-y: auto; padding-right: 2px; }
     .equip-opt {
       margin-top: 6px;
       padding: 8px 10px;
@@ -285,23 +314,23 @@
     .stat-diff-neg { color: #f87171; }
     .inv-bar {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
+      flex-direction: column;
+      gap: 5px;
       font-size: 11px;
       background: #111827;
       border: 1px solid #374151;
       border-radius: 6px;
       padding: 6px 8px;
       margin-bottom: 8px;
-      gap: 6px;
-      flex-wrap: wrap;
     }
-    .inv-bar button { width: auto; margin-top: 0; padding: 4px 8px; font-size: 11px; border-width: 1px; }
+    .inv-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+    .inv-btns button { margin-top: 0; padding: 5px 4px; font-size: 11px; border-width: 1px; }
 
     /* 戦闘・会話・ショップ */
     .battle-meta-row { display: flex; justify-content: center; align-items: center; gap: 6px; margin-bottom: 6px; flex-wrap: wrap; }
     .stage-info { font-size: 11px; color: #aaa; letter-spacing: 0.5px; }
     .boss-badge { color: #e879f9; font-weight: bold; }
+    .ch3-badge { color: #fb923c; font-weight: bold; }
     .encount-badge { color: #fde68a; font-weight: bold; }
     .debuff-badge { font-size: 10px; padding: 2px 6px; border-radius: 10px; background: #450a0a; border: 1px solid #f87171; color: #fecaca; }
     .weak-badge { font-size: 10px; padding: 2px 6px; border-radius: 10px; background: #1f2937; border: 1px solid #6b7280; color: #f3f4f6; }
@@ -309,7 +338,9 @@
     .enemy-icon { display: inline-flex; align-items: center; justify-content: center; width: 108px; height: 108px; font-size: 62px; margin-bottom: 4px; }
     .defeated { opacity: 0.25; filter: grayscale(1); }
     .shop-item { margin-top: 6px; }
+    .shop-item button { margin-top: 0; padding: 9px 10px; font-size: 13px; }
     .shop-desc { font-size: 11px; color: #bbb; margin-top: 2px; padding-left: 4px; }
+    .shop-sell-btn { border-color: #fbbf24; color: #fef3c7; }
     .dialogue-box { display: flex; gap: 10px; align-items: flex-start; min-height: 78px; }
     .portrait-box {
       width: 64px;
@@ -334,7 +365,7 @@
     /* ボタン */
     .cmd-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .cmd-grid button { margin-top: 0; padding: 11px 8px; font-size: 14px; }
-    .magic-list { display: grid; grid-template-columns: 1fr; gap: 6px; }
+    .magic-list { display: grid; grid-template-columns: 1fr; gap: 6px; max-height: 220px; overflow-y: auto; }
     .magic-list button {
       margin-top: 0;
       padding: 9px 10px;
@@ -343,8 +374,9 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 6px;
     }
-    .spell-meta { font-size: 11px; color: #ccc; font-weight: normal; }
+    .spell-meta { font-size: 10px; color: #ccc; font-weight: normal; text-align: right; }
     .util-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
     .util-row button { margin-top: 0; padding: 8px; font-size: 13px; border-color: #60a5fa; color: #bfdbfe; }
     .save-row { display: flex; gap: 8px; margin-top: 6px; }
@@ -394,6 +426,8 @@
         <span class="gold-text"><span id="heroGold"></span> G</span>
         <span class="seal-badge" id="sealWindBadge" hidden>🍃 風</span>
         <span class="seal-badge seal-water" id="sealWaterBadge" hidden>💧 水</span>
+        <span class="seal-badge seal-flame" id="sealFlameBadge" hidden>🔥 炎</span>
+        <span class="party-guard-badge" id="partyGuardBadge" hidden></span>
       </div>
       <div class="party-header-right">
         <button id="encToggleBtn" class="mini-btn" type="button"></button>
@@ -416,7 +450,7 @@
     <div class="minimap-panel" id="worldMapPanel" hidden>
       <div class="minimap-title">全体マップ（20×20）</div>
       <div class="minimap-grid" id="minimapGrid"></div>
-      <div class="minimap-legend">□自分 ■緑:泉/やど ■橙:店 ■黄:宝 ■赤:敵 ■桃:石碑/遺品 ■紫:出口</div>
+      <div class="minimap-legend">□自分 ■緑:泉/やど ■橙:店/灼熱 ■黄:宝 ■赤:敵 ■桃:仕掛 ■紫:出口</div>
     </div>
     <div class="map-legend" id="mapLegend"></div>
     <div class="save-status" id="saveStatus"></div>
@@ -454,10 +488,14 @@
     <div class="bar-wrap enemy-bar"><div class="bar-fill" id="enemyHpBar"></div></div>
   </div>
 
-  <!-- ショップ枠 -->
+  <!-- ショップ枠（購入・売却タブ） -->
   <div class="window" id="shopWindow" hidden>
     <div class="panel-title" id="shopTitle">🪙 たびの しょうにんの みせ</div>
-    <div id="shopItems"></div>
+    <div class="tab-row">
+      <button id="shopBuyTab" type="button">🛒 かう</button>
+      <button id="shopSellTab" type="button">💰 うる</button>
+    </div>
+    <div class="shop-list" id="shopItems"></div>
   </div>
 
   <!-- 会話枠 -->
@@ -518,7 +556,8 @@
       <div class="cmd-grid">
         <button id="potionBtn" type="button"></button>
         <button id="etherBtn" type="button"></button>
-        <button id="antidoteBtn" type="button" style="grid-column: 1 / -1;"></button>
+        <button id="antidoteBtn" type="button"></button>
+        <button id="coolDropBtn" type="button"></button>
       </div>
       <button id="itemBackBtn" class="back-btn" type="button">◀ もどる</button>
     </div>
@@ -530,9 +569,9 @@
 
   <script src="data.js"></script>
   <script>
-    if (typeof MAPS === "undefined") {
-      document.getElementById("log").textContent = "エラー：data.js が読み込まれていません。index.html と同じフォルダに data.js を置いてください。";
-      throw new Error("data.js missing");
+    if (typeof MAPS === "undefined" || !MAPS.volcano) {
+      document.getElementById("log").textContent = "エラー：最新の data.js（v6）が読み込まれていません。index.html と同じフォルダに置いてください。";
+      throw new Error("data.js v6 missing");
     }
 
     // ===== 状態管理 =====
@@ -552,9 +591,11 @@
     // 戦闘・画面遷移状態
     let phase = "map"; // map|dialogue|player|enemy|win|shop|equip|warp|gameover|clear
     let battleMenuMode = "main";
+    let shopTab = "buy";
     let activeActor = "hero";
     let defendState = { hero: false, mina: false, gail: false };
     let ironwallActor = null;
+    let partyGuardTurns = 0;
     let currentEnemyKey = null;
     let currentEnemyPos = null;
     let isRandomBattle = false;
@@ -627,6 +668,7 @@
       else if (name === "bump") playTone(110, 0.07, "sawtooth", 0.07, 0, 75);
       else if (name === "talk") playTone(440, 0.04, "square", 0.05, 0, 520);
       else if (name === "warp") { playTone(330, 0.1, "sine", 0.08, 0, 660); playTone(495, 0.14, "sine", 0.08, 0.08, 880); }
+      else if (name === "ice") { playTone(660, 0.08, "sine", 0.08, 0, 990); playTone(880, 0.16, "triangle", 0.08, 0.07, 1320); }
       else if (name === "encounter") { playTone(220, 0.07, "square", 0.08, 0); playTone(277, 0.07, "square", 0.08, 0.07); playTone(330, 0.14, "square", 0.09, 0.14); }
       else if (name === "attack") playTone(520, 0.09, "square", 0.09, 0, 160);
       else if (name === "crit") { playTone(660, 0.08, "square", 0.1, 0, 220); playTone(880, 0.14, "square", 0.11, 0.08, 280); }
@@ -637,8 +679,10 @@
       else if (name === "heal") { playTone(523, 0.08, "sine", 0.08, 0); playTone(659, 0.08, "sine", 0.08, 0.07); playTone(784, 0.14, "sine", 0.08, 0.14); }
       else if (name === "damage") playTone(160, 0.14, "sawtooth", 0.1, 0, 70);
       else if (name === "poison") playTone(140, 0.18, "sawtooth", 0.08, 0, 95);
+      else if (name === "burn") { playTone(200, 0.1, "sawtooth", 0.08, 0, 110); playTone(150, 0.12, "square", 0.06, 0.06, 80); }
       else if (name === "special") { playTone(240, 0.12, "sawtooth", 0.1, 0, 120); playTone(185, 0.16, "sawtooth", 0.11, 0.1, 65); }
       else if (name === "chest") { playTone(587, 0.07, "square", 0.08, 0); playTone(880, 0.16, "square", 0.09, 0.07); }
+      else if (name === "sell") { playTone(784, 0.06, "sine", 0.08, 0); playTone(1047, 0.12, "sine", 0.08, 0.06); }
       else if (name === "save") { playTone(659, 0.07, "sine", 0.08, 0); playTone(988, 0.14, "sine", 0.08, 0.07); }
       else if (name === "win") { playTone(523, 0.08, "square", 0.08, 0); playTone(659, 0.08, "square", 0.08, 0.08); playTone(784, 0.18, "square", 0.09, 0.16); }
       else if (name === "levelup") { playTone(523, 0.08, "square", 0.09, 0); playTone(659, 0.08, "square", 0.09, 0.08); playTone(784, 0.08, "square", 0.09, 0.16); playTone(1047, 0.24, "square", 0.1, 0.24); }
@@ -692,11 +736,16 @@
       return getJoinedIds().filter((id) => members[id].hp > 0);
     }
 
+    function getWeaponElement(id) {
+      const wId = members[id] && members[id].equip ? members[id].equip.weapon : null;
+      return wId && EQUIP_ITEMS[wId] ? (EQUIP_ITEMS[wId].element || null) : null;
+    }
+
     function getMemberStats(id, overrideEquip = null) {
       const m = members[id];
       const eq = overrideEquip || m.equip;
       let maxHp = m.baseMaxHp, maxMp = m.baseMaxMp, atk = m.baseAtk, def = m.baseDef, mag = m.baseMagic;
-      let poisonResist = 0;
+      let poisonResist = 0, burnResist = 0;
       ["weapon", "armor", "accessory"].forEach((slot) => {
         const item = eq[slot] ? EQUIP_ITEMS[eq[slot]] : null;
         if (!item) return;
@@ -706,8 +755,14 @@
         def += item.def || 0;
         mag += item.mag || 0;
         if (item.poisonResist) poisonResist = Math.max(poisonResist, item.poisonResist);
+        if (item.burnResist) burnResist = Math.max(burnResist, item.burnResist);
       });
-      return { maxHp, maxMp, atk, def, mag, poisonResist };
+      return { maxHp, maxMp, atk, def, mag, poisonResist, burnResist };
+    }
+
+    function getEffectiveAtk(id) {
+      const st = getMemberStats(id);
+      return members[id].status.burnTurns > 0 ? Math.max(1, Math.round(st.atk * 0.8)) : st.atk;
     }
 
     function clampMemberVitals(id) {
@@ -721,20 +776,31 @@
         const st = getMemberStats(id);
         members[id].hp = st.maxHp;
         members[id].mp = st.maxMp;
-        members[id].status = { poison: false, sleepTurns: 0 };
+        members[id].status = { poison: false, sleepTurns: 0, burnTurns: 0 };
       });
     }
 
     function clearBattleStatuses() {
       getJoinedIds().forEach((id) => {
-        members[id].status = { poison: false, sleepTurns: 0 };
+        members[id].status = { poison: false, sleepTurns: 0, burnTurns: 0 };
       });
       defendState = { hero: false, mina: false, gail: false };
       ironwallActor = null;
+      partyGuardTurns = 0;
     }
 
     function grantEquip(equipId, count = 1) {
       ownedEquip[equipId] = (ownedEquip[equipId] || 0) + count;
+    }
+
+    function countEquippedTotal(equipId) {
+      let count = 0;
+      getJoinedIds().forEach((id) => {
+        ["weapon", "armor", "accessory"].forEach((slot) => {
+          if (members[id].equip[slot] === equipId) count += 1;
+        });
+      });
+      return count;
     }
 
     function countEquippedByOthers(equipId, excludeMemberId, excludeSlot) {
@@ -775,7 +841,6 @@
         base.baseDef += lvUps * 2;
       }
       members[id] = base;
-      // 初期装備を所持リストに追加
       ["weapon", "armor", "accessory"].forEach((slot) => {
         if (base.equip[slot]) grantEquip(base.equip[slot], 1);
       });
@@ -854,7 +919,7 @@
             ...members[id],
             ...data.members[id],
             equip: { ...members[id].equip, ...(data.members[id].equip || {}) },
-            status: { poison: false, sleepTurns: 0, ...(data.members[id].status || {}) },
+            status: { poison: false, sleepTurns: 0, burnTurns: 0, ...(data.members[id].status || {}) },
           };
         }
       });
@@ -871,7 +936,9 @@
       lastSavedAt = data.savedAt || "日時ふめい";
       defendState = { hero: false, mina: false, gail: false };
       ironwallActor = null;
+      partyGuardTurns = 0;
       battleMenuMode = "main";
+      shopTab = "buy";
       isRandomBattle = false;
       stepsSinceBattle = 0;
       pendingPostBattle = null;
@@ -922,6 +989,11 @@
       $("heroGold").textContent = members.hero.gold || 0;
       $("sealWindBadge").hidden = !flags.gotSealWind;
       $("sealWaterBadge").hidden = !flags.gotSealWater;
+      $("sealFlameBadge").hidden = !flags.gotSealFlame;
+      const inBattle = phase === "player" || phase === "enemy";
+      $("partyGuardBadge").hidden = !(inBattle && partyGuardTurns > 0);
+      if (inBattle && partyGuardTurns > 0) $("partyGuardBadge").textContent = `🛡陣(${partyGuardTurns}T)`;
+
       $("encToggleBtn").textContent = encounterEnabled ? "⚔️ 遭遇ON" : "🕊 遭遇OFF";
       $("encToggleBtn").classList.toggle("enc-on", encounterEnabled);
       $("muteBtn").textContent = isMuted ? "🔇 音OFF" : "🔊 音ON";
@@ -931,6 +1003,7 @@
       joined.forEach((id) => {
         const m = members[id];
         const st = getMemberStats(id);
+        const wElem = getWeaponElement(id);
         const card = document.createElement("div");
         card.id = `card_${id}`;
         card.className = "member-card";
@@ -942,11 +1015,16 @@
         let badges = "";
         if (defendState[id]) badges += `<span class="state-badge badge-def">${ironwallActor === id ? "🏰鉄壁" : "🛡️防御"}</span>`;
         if (m.status.poison) badges += `<span class="state-badge badge-poison">☠️どく</span>`;
+        if (m.status.burnTurns > 0) badges += `<span class="state-badge badge-burn">🔥火傷(${m.status.burnTurns})</span>`;
         if (m.status.sleepTurns > 0) badges += `<span class="state-badge badge-sleep">💤眠り</span>`;
 
         const subLine = id === "hero"
           ? `Lv.${m.lv} EXP ${m.exp}/${m.nextExp}`
           : `Lv.${m.lv}（${m.role}）`;
+
+        const atkText = m.status.burnTurns > 0
+          ? `ATK ${getEffectiveAtk(id)}↓`
+          : `ATK ${st.atk}`;
 
         card.innerHTML = `
           <div class="member-top">
@@ -959,7 +1037,7 @@
           <div class="hp-label">HP: ${m.hp} / ${st.maxHp} MP: ${m.mp} / ${st.maxMp}</div>
           <div class="bar-wrap"><div class="bar-fill" id="hpbar_${id}"></div></div>
           <div class="member-stats">
-            <span>ATK ${st.atk}</span>
+            <span>${atkText}${wElem ? ELEMENT_META[wElem] : ""}</span>
             <span>DEF ${st.def}</span>
             <span>MAG +${st.mag}</span>
           </div>
@@ -981,6 +1059,8 @@
           else if (tile === "M") dot.classList.add("mm-mountain");
           else if (tile === "T") dot.classList.add("mm-tree");
           else if (tile === "Z") dot.classList.add("mm-swamp");
+          else if (tile === "O") dot.classList.add("mm-volcano-wall");
+          else if (tile === "Y") dot.classList.add("mm-scorch");
           else if (tile === "W") dot.classList.add("mm-water");
           else if (tile === "P") dot.classList.add("mm-path");
           else if (tile === "B" || tile === "R") dot.classList.add("mm-wall");
@@ -988,12 +1068,12 @@
           else if (tile === "D") dot.classList.add("mm-carpet");
           else if (tile === "H" || tile === "F") dot.classList.add("mm-inn");
           else if (tile === "S") dot.classList.add("mm-shop");
-          else if (tile === "E" || tile === "N" || tile === "G" || tile === "A") dot.classList.add("mm-npc");
+          else if (tile === "E" || tile === "N" || tile === "G" || tile === "A" || tile === "J") dot.classList.add("mm-npc");
           else if (tile === "C") dot.classList.add("mm-chest");
-          else if (tile === "I" || tile === "K" || tile === "Q") dot.classList.add("mm-event");
+          else if (tile === "I" || tile === "K" || tile === "Q" || tile === "U" || tile === "V") dot.classList.add("mm-event");
           else if (tile === ">" || tile === "<") dot.classList.add("mm-portal");
           else if (FIXED_ENEMIES[tile]) dot.classList.add("mm-enemy");
-          else dot.classList.add(mapDef.isCastle ? "mm-floor" : mapDef.isForest ? "mm-forest" : "mm-grass");
+          else dot.classList.add(mapDef.isCastle ? "mm-floor" : mapDef.isForest ? "mm-forest" : mapDef.isVolcano ? "mm-volcano" : "mm-grass");
           minimapGridEl.appendChild(dot);
         }
       }
@@ -1009,13 +1089,14 @@
 
       const titleEl = $("mapTitle");
       titleEl.textContent = mapDef.name;
-      titleEl.className = "map-title" + (mapDef.isCastle ? " castle-title" : mapDef.isForest ? " forest-title" : "");
+      titleEl.className = "map-title" + (mapDef.isCastle ? " castle-title" : mapDef.isForest ? " forest-title" : mapDef.isVolcano ? " volcano-title" : "");
       $("coordText").textContent = `X:${heroPos.x} Y:${heroPos.y}`;
       $("worldMapBtn").textContent = showWorldMap ? "🗺 閉じる" : "🗺 全体";
       $("worldMapBtn").classList.toggle("active-btn", showWorldMap);
       $("mapLegend").textContent = mapDef.legend;
-      mapWindowEl.classList.toggle("castle-window", mapDef.isCastle);
+      mapWindowEl.classList.toggle("castle-window", Boolean(mapDef.isCastle));
       mapWindowEl.classList.toggle("forest-window", Boolean(mapDef.isForest));
+      mapWindowEl.classList.toggle("volcano-window", Boolean(mapDef.isVolcano));
 
       mapGridEl.innerHTML = "";
       for (let y = sy; y < sy + viewH; y++) {
@@ -1031,7 +1112,11 @@
           else if (tile === "T") { cell.classList.add("tile-tree"); cell.textContent = "🌲"; }
           else if (tile === "Z") { cell.classList.add("tile-swamp"); cell.textContent = "☣️"; }
           else if (tile === "R") { cell.classList.add("tile-ruin-wall"); cell.textContent = "🗿"; }
+          else if (tile === "O") { cell.classList.add("tile-volcano-wall"); cell.textContent = "🪨"; }
+          else if (tile === "Y") { cell.classList.add("tile-scorch"); cell.textContent = "♨️"; }
+          else if (tile === "U") { cell.classList.add("tile-ice-switch"); cell.textContent = "🧊"; }
           else if (tile === "Q") { cell.classList.add("tile-gate"); cell.textContent = "🔒"; }
+          else if (tile === "V") { cell.classList.add("tile-seal-gate"); cell.textContent = "🔒"; }
           else if (tile === "I") { cell.classList.add(mapDef.floorClass); cell.textContent = "📜"; }
           else if (tile === "K") { cell.classList.add(mapDef.floorClass); cell.textContent = "✨"; }
           else if (tile === "P") { cell.classList.add("tile-path"); }
@@ -1041,14 +1126,21 @@
           else if (tile === "N") { cell.classList.add("tile-npc"); setVisual(cell, IMAGES.mina, "🧙‍♀️", "ミナ"); }
           else if (tile === "G") { cell.classList.add("tile-npc"); setVisual(cell, IMAGES.guard, "🛡️", "門番兵士"); }
           else if (tile === "A") { cell.classList.add("tile-npc"); setVisual(cell, IMAGES.gail, "🛡️", "ガイル"); }
+          else if (tile === "J") { cell.classList.add("tile-volcano-floor"); setVisual(cell, IMAGES.leon, "🧑‍🦰", "レオン"); }
           else if (tile === "B") { cell.classList.add("tile-wall"); cell.textContent = "🧱"; }
           else if (tile === "L") { cell.classList.add("tile-lava"); cell.textContent = "🔥"; }
           else if (tile === "D") { cell.classList.add("tile-carpet"); }
           else if (tile === "F") { cell.classList.add("tile-fountain"); cell.textContent = "⛲"; }
-          else if (tile === ">") { cell.classList.add("tile-portal"); cell.textContent = currentMapId === "field" ? "🌲" : "🏰"; }
-          else if (tile === "<") { cell.classList.add("tile-portal"); cell.textContent = "🚪"; }
-          else if (tile === "C") { cell.classList.add(mapDef.floorClass); cell.textContent = "🎁"; }
-          else if (FIXED_ENEMIES[tile]) {
+          else if (tile === ">") {
+            cell.classList.add("tile-portal");
+            cell.textContent = currentMapId === "field" ? "🌲" : currentMapId === "forest" ? "🌋" : "🏰";
+          } else if (tile === "<") {
+            cell.classList.add("tile-portal");
+            cell.textContent = "🚪";
+          } else if (tile === "C") {
+            cell.classList.add(mapDef.floorClass);
+            cell.textContent = "🎁";
+          } else if (FIXED_ENEMIES[tile]) {
             const e = FIXED_ENEMIES[tile];
             cell.classList.add(e.isBoss || e.isChapterBoss ? "tile-boss" : mapDef.floorClass);
             setVisual(cell, e.image, e.icon, e.name);
@@ -1065,28 +1157,30 @@
 
     function formatEquipStats(eq) {
       const p = [];
+      if (eq.element) p.push(`${ELEMENT_META[eq.element]}${ELEMENT_LABELS[eq.element]}属性`);
       if (eq.atk) p.push(`ATK+${eq.atk}`);
       if (eq.def) p.push(`DEF+${eq.def}`);
       if (eq.hp) p.push(`HP+${eq.hp}`);
       if (eq.mp) p.push(`MP+${eq.mp}`);
       if (eq.mag) p.push(`MAG+${eq.mag}`);
-      if (eq.poisonResist) p.push("毒耐性50%");
+      if (eq.poisonResist) p.push(`毒耐性${Math.round(eq.poisonResist * 100)}%`);
+      if (eq.burnResist) p.push(`火傷耐性${Math.round(eq.burnResist * 100)}%`);
       return p.join(" ");
     }
 
     function renderEquipPanel() {
-      // マップ用道具バー
       $("fieldInvBar").innerHTML = `
-        <span>やくそう:${inventory.potions} / せいすい:${inventory.ethers} / どくけし:${inventory.antidotes}</span>
-        <div style="display:flex; gap:4px;">
-          <button id="fPotionBtn" ${inventory.potions <= 0 ? "disabled" : ""}>薬草</button>
-          <button id="fAntidoteBtn" ${inventory.antidotes <= 0 ? "disabled" : ""}>毒消</button>
+        <div>やくそう:${inventory.potions} / せいすい:${inventory.ethers} / どくけし:${inventory.antidotes} / ひやみず:${inventory.coolDrops}</div>
+        <div class="inv-btns">
+          <button id="fPotionBtn" ${inventory.potions <= 0 ? "disabled" : ""}>やくそう</button>
+          <button id="fAntidoteBtn" ${inventory.antidotes <= 0 ? "disabled" : ""}>どくけし</button>
+          <button id="fCoolBtn" ${inventory.coolDrops <= 0 ? "disabled" : ""}>ひやみず</button>
         </div>
       `;
       $("fPotionBtn").onclick = () => useFieldItem("potion");
       $("fAntidoteBtn").onclick = () => useFieldItem("antidote");
+      $("fCoolBtn").onclick = () => useFieldItem("coolDrop");
 
-      // キャラタブ
       const joined = getJoinedIds();
       if (!joined.includes(equipSelectedMember)) equipSelectedMember = "hero";
       const tabsEl = $("equipMemberTabs");
@@ -1101,7 +1195,8 @@
 
       const m = members[equipSelectedMember];
       const st = getMemberStats(equipSelectedMember);
-      $("equipSummary").textContent = `${m.name}（Lv.${m.lv}）HP:${st.maxHp} MP:${st.maxMp} ATK:${st.atk} DEF:${st.def} MAG:+${st.mag}`;
+      const wElem = getWeaponElement(equipSelectedMember);
+      $("equipSummary").textContent = `${m.name}（Lv.${m.lv}）HP:${st.maxHp} MP:${st.maxMp} ATK:${st.atk}${wElem ? ELEMENT_META[wElem] : ""} DEF:${st.def} MAG:+${st.mag}`;
 
       const slotsArea = $("equipSlotsArea");
       const pickerArea = $("equipPickerArea");
@@ -1120,7 +1215,7 @@
               <div><strong>${curItem ? curItem.name : "（そうびなし）"}</strong></div>
               <div style="font-size:10px;color:#bbb;">${curItem ? formatEquipStats(curItem) : "—"}</div>
             </div>
-            <button type="button" data-slot="${slot}">変更</button>
+            <button type="button">変更</button>
           `;
           card.querySelector("button").onclick = () => { equipPickingSlot = slot; playSe("step"); render(); };
           slotsArea.appendChild(card);
@@ -1132,7 +1227,6 @@
         const listEl = $("equipPickerList");
         listEl.innerHTML = "";
 
-        // はずすボタン
         if (m.equip[equipPickingSlot]) {
           const rmBtn = document.createElement("button");
           rmBtn.className = "equip-opt";
@@ -1153,7 +1247,6 @@
           const freeCount = total - usedByOthers - (isCurrent ? 1 : 0);
           const otherOwner = freeCount <= 0 && !isCurrent ? findEquippedOwner(eqId, equipSelectedMember, equipPickingSlot) : null;
 
-          // ステータス差分プレビュー
           const nextEquip = { ...m.equip, [equipPickingSlot]: eqId };
           const nextSt = getMemberStats(equipSelectedMember, nextEquip);
           const diffs = [
@@ -1190,7 +1283,6 @@
 
     function applyEquipChange(memberId, slot, equipId, otherOwner = null) {
       if (equipId && otherOwner) {
-        // 他キャラから外して付け替え
         members[otherOwner.id].equip[otherOwner.slot] = null;
         clampMemberVitals(otherOwner.id);
       }
@@ -1229,6 +1321,16 @@
         playSe("heal");
         message = `${members[target].name}の どくが 治った！（HP+10）`;
         saveGame();
+      } else if (kind === "coolDrop" && inventory.coolDrops > 0) {
+        const target = joined.find((id) => members[id].status.burnTurns > 0);
+        if (!target) { message = "やけど状態の なかまは いない。"; render(); return; }
+        inventory.coolDrops -= 1;
+        members[target].status.burnTurns = 0;
+        const st = getMemberStats(target);
+        members[target].hp = Math.min(st.maxHp, members[target].hp + 15);
+        playSe("heal");
+        message = `${members[target].name}の やけどが 治った！（HP+15）`;
+        saveGame();
       }
       render();
     }
@@ -1256,29 +1358,75 @@
     }
 
     function renderShop() {
-      const list = SHOP_CATALOG[currentMapId] || SHOP_CATALOG.field;
-      $("shopTitle").textContent = currentMapId === "forest" ? "🪙 もりの しょうにんの みせ" : "🪙 たびの しょうにんの みせ";
+      $("shopTitle").textContent = currentMapId === "volcano"
+        ? "🔨 かじや（買う・売る）"
+        : currentMapId === "forest"
+          ? "🪙 もりの しょうにん（買う・売る）"
+          : "🪙 たびの しょうにん（買う・売る）";
+
+      $("shopBuyTab").classList.toggle("tab-active", shopTab === "buy");
+      $("shopSellTab").classList.toggle("tab-active", shopTab === "sell");
+
       const area = $("shopItems");
       area.innerHTML = "";
-      list.forEach((item) => {
-        if (item.requiresMina && !flags.joinedMina) return;
-        const soldOut = item.unique && boughtShopIds.includes(item.id);
-        const canAfford = (members.hero.gold || 0) >= item.price;
-        const ownTxt = item.kind === "equip" ? ` [所持:${ownedEquip[item.equipId] || 0}]` : ` [所持:${inventory[item.key] || 0}]`;
 
-        const wrap = document.createElement("div");
-        wrap.className = "shop-item";
-        const btn = document.createElement("button");
-        btn.disabled = soldOut || !canAfford;
-        btn.textContent = soldOut ? `▶ ${item.name}（うりきれ）` : `▶ ${item.name}（${item.price} G）`;
-        btn.onclick = () => buyItem(item);
-        const desc = document.createElement("div");
-        desc.className = "shop-desc";
-        desc.textContent = item.desc + ownTxt;
-        wrap.appendChild(btn);
-        wrap.appendChild(desc);
-        area.appendChild(wrap);
-      });
+      if (shopTab === "buy") {
+        const list = SHOP_CATALOG[currentMapId] || SHOP_CATALOG.field;
+        list.forEach((item) => {
+          if (item.requiresMina && !flags.joinedMina) return;
+          const soldOut = item.unique && boughtShopIds.includes(item.id);
+          const canAfford = (members.hero.gold || 0) >= item.price;
+          const ownTxt = item.kind === "equip"
+            ? ` [所持:${ownedEquip[item.equipId] || 0}]`
+            : ` [所持:${inventory[item.key] || 0}]`;
+
+          const wrap = document.createElement("div");
+          wrap.className = "shop-item";
+          const btn = document.createElement("button");
+          btn.disabled = soldOut || !canAfford;
+          btn.textContent = soldOut ? `▶ ${item.name}（うりきれ）` : `▶ ${item.name}（${item.price} G）`;
+          btn.onclick = () => buyItem(item);
+          const desc = document.createElement("div");
+          desc.className = "shop-desc";
+          desc.textContent = item.desc + ownTxt;
+          wrap.appendChild(btn);
+          wrap.appendChild(desc);
+          area.appendChild(wrap);
+        });
+      } else {
+        const ownedIds = Object.keys(ownedEquip).filter((id) => (ownedEquip[id] || 0) > 0 && EQUIP_ITEMS[id]);
+        if (ownedIds.length === 0) {
+          area.innerHTML = `<div style="text-align:center;color:#aaa;font-size:12px;padding:16px 0;">うれる そうびが ありません。</div>`;
+          return;
+        }
+        ownedIds.forEach((eqId) => {
+          const eq = EQUIP_ITEMS[eqId];
+          const total = ownedEquip[eqId];
+          const equipped = countEquippedTotal(eqId);
+          const freeCount = total - equipped;
+          const unsellable = Boolean(eq.unsellable) || !(eq.sellPrice > 0);
+          const canSell = !unsellable && freeCount > 0;
+
+          const wrap = document.createElement("div");
+          wrap.className = "shop-item";
+          const btn = document.createElement("button");
+          btn.className = "shop-sell-btn";
+          btn.disabled = !canSell;
+          btn.textContent = unsellable
+            ? `▶ ${eq.name}（売却不可）`
+            : freeCount <= 0
+              ? `▶ ${eq.name}（装備中・はずすと売却可）`
+              : `▶ ${eq.name} をうる（+${eq.sellPrice} G）`;
+          btn.onclick = () => sellEquip(eqId);
+
+          const desc = document.createElement("div");
+          desc.className = "shop-desc";
+          desc.textContent = `${EQUIP_SLOT_LABELS[eq.slot]}｜${formatEquipStats(eq)} [所持:${total} / 空き:${Math.max(0, freeCount)}]`;
+          wrap.appendChild(btn);
+          wrap.appendChild(desc);
+          area.appendChild(wrap);
+        });
+      }
     }
 
     function buyItem(item) {
@@ -1299,17 +1447,36 @@
       render();
     }
 
+    function sellEquip(eqId) {
+      if (phase !== "shop") return;
+      const eq = EQUIP_ITEMS[eqId];
+      if (!eq || eq.unsellable || !(eq.sellPrice > 0)) return;
+      const total = ownedEquip[eqId] || 0;
+      const freeCount = total - countEquippedTotal(eqId);
+      if (freeCount <= 0) return;
+      ownedEquip[eqId] -= 1;
+      if (ownedEquip[eqId] <= 0) delete ownedEquip[eqId];
+      members.hero.gold = (members.hero.gold || 0) + eq.sellPrice;
+      playSe("sell");
+      message = `『${eq.name}』を うって ${eq.sellPrice} G を うけとった！`;
+      saveGame();
+      render();
+    }
+
     function renderMagicSubmenu() {
       const list = $("magicList");
       list.innerHTML = "";
       const actor = members[activeActor];
       (SPELLS[activeActor] || []).forEach((s) => {
-        const unlocked = actor.lv >= s.unlockLv;
+        const flagLocked = Boolean(s.unlockFlag && !flags[s.unlockFlag]);
+        const lvLocked = actor.lv < s.unlockLv;
+        const unlocked = !flagLocked && !lvLocked;
         const btn = document.createElement("button");
         btn.disabled = !unlocked || actor.mp < s.cost;
+        const lockLabel = flagLocked ? "イベントで習得" : `Lv.${s.unlockLv}で習得`;
         btn.innerHTML = `
           <span>${unlocked ? `${ELEMENT_META[s.element]} ${s.name}` : `🔒 ${s.name}`}</span>
-          <span class="spell-meta">${unlocked ? `MP ${s.cost} / ${s.desc}` : `Lv.${s.unlockLv}で習得`}</span>
+          <span class="spell-meta">${unlocked ? `MP ${s.cost} / ${s.desc}` : lockLabel}</span>
         `;
         btn.onclick = () => castSpell(s);
         list.appendChild(btn);
@@ -1354,9 +1521,14 @@
 
       if (isBattleView && enemy) {
         enemyWindowEl.classList.toggle("castle-window", Boolean(enemy.isBoss));
-        enemyWindowEl.classList.toggle("forest-window", Boolean(enemy.isChapterBoss));
-        $("stageInfo").textContent = enemy.isBoss ? "★ LAST BOSS" : enemy.isChapterBoss ? "★ CHAPTER 2 BOSS" : isRandomBattle ? "🎲 ランダムそうぐう" : "⚔️ 固定シンボル戦";
-        $("stageInfo").className = "stage-info" + (enemy.isBoss ? " boss-badge" : isRandomBattle ? " encount-badge" : "");
+        enemyWindowEl.classList.toggle("forest-window", Boolean(enemy.isChapterBoss && enemy.chapterNo === 2));
+        enemyWindowEl.classList.toggle("volcano-window", Boolean(enemy.isChapterBoss && enemy.chapterNo === 3));
+        const stgText = enemy.isBoss ? "★ LAST BOSS"
+          : enemy.isChapterBoss ? `★ CHAPTER ${enemy.chapterNo || 2} BOSS`
+          : isRandomBattle ? "🎲 ランダムそうぐう"
+          : "⚔️ 固定シンボル戦";
+        $("stageInfo").textContent = stgText;
+        $("stageInfo").className = "stage-info" + (enemy.isBoss ? " boss-badge" : enemy.isChapterBoss && enemy.chapterNo === 3 ? " ch3-badge" : isRandomBattle ? " encount-badge" : "");
         $("weakBadge").hidden = !enemy.weak;
         if (enemy.weak) $("weakBadge").textContent = `弱点:${ELEMENT_META[enemy.weak]}${ELEMENT_LABELS[enemy.weak]}`;
         $("enemyDebuffBadge").hidden = !(enemy.atkDownTurns > 0);
@@ -1398,9 +1570,11 @@
         $("potionBtn").textContent = `やくそう（${inventory.potions}）`;
         $("etherBtn").textContent = `せいすい（${inventory.ethers}）`;
         $("antidoteBtn").textContent = `どくけしそう（${inventory.antidotes}）`;
+        $("coolDropBtn").textContent = `ひやみず（${inventory.coolDrops}）`;
         $("potionBtn").disabled = inventory.potions <= 0;
         $("etherBtn").disabled = inventory.ethers <= 0;
         $("antidoteBtn").disabled = inventory.antidotes <= 0;
+        $("coolDropBtn").disabled = inventory.coolDrops <= 0;
       }
 
       const showBackToMap = phase === "win" || phase === "shop" || phase === "equip" || phase === "warp";
@@ -1409,6 +1583,7 @@
         $("toMapBtn").textContent = pendingPostBattle === "clear" ? "▶ エンディングへ"
           : pendingPostBattle === "dragon" ? "▶ 風の封印を うけとる"
           : pendingPostBattle === "mist" ? "▶ 水の封印を うけとる"
+          : pendingPostBattle === "ifrit" ? "▶ 炎の封印を うけとる"
           : "▶ マップへ もどる";
       } else {
         $("toMapBtn").textContent = "▶ マップへ もどる";
@@ -1439,9 +1614,11 @@
       } else if (!flags.gotSealWind) {
         startDialogue([{ speaker: "村長", icon: "👴", image: IMAGES.elder, text: "南の門番に話し、橋の先にある『ドラゴン』をめざすのじゃ！" }]);
       } else if (!flags.gotSealWater) {
-        startDialogue([{ speaker: "村長", icon: "👴", image: IMAGES.elder, text: "風の封印を とりもどしたのか！ つぎは森の奥の『水の封印』じゃな。\n『🎒 そうび』で しっかり整えていくんじゃぞ。" }]);
+        startDialogue([{ speaker: "村長", icon: "👴", image: IMAGES.elder, text: "風の封印を とりもどしたか！ つぎは森の奥の『水の封印』じゃな。\n『🎒 そうび』で しっかり整えていくんじゃぞ。" }]);
+      } else if (!flags.gotSealFlame) {
+        startDialogue([{ speaker: "村長", icon: "👴", image: IMAGES.elder, text: "残るは『ほのおのどうくつ』の『炎の封印』だけじゃ。\nミナの兄もきっと無事で おるはずじゃ……！" }]);
       } else {
-        startDialogue([{ speaker: "村長", icon: "👴", image: IMAGES.elder, text: "二つの封印が そろったか……！ あとは まおうの しろだけじゃ！" }]);
+        startDialogue([{ speaker: "村長", icon: "👴", image: IMAGES.elder, text: "三つの封印が そろったか……！ 世界をたのんだぞ、勇者たちよ！" }]);
       }
     }
 
@@ -1484,7 +1661,7 @@
           render();
         });
       } else {
-        startDialogue([{ speaker: "門番兵士", icon: "🛡️", image: IMAGES.guard, text: "きりのもりの沼は『どく』に注意だ。『どくけしそう』を忘れずにな。" }]);
+        startDialogue([{ speaker: "門番兵士", icon: "🛡️", image: IMAGES.guard, text: "きりのもりの沼は『どく』、かざんは『やけど』に注意だ。店をうまく使えよ。" }]);
       }
     }
 
@@ -1504,6 +1681,36 @@
         saveGame();
         render();
       });
+    }
+
+    function talkLeon() {
+      if (!flags.gotLeonGift) {
+        startDialogue([
+          { speaker: "ミナ", icon: "🧙‍♀️", image: IMAGES.mina, text: "――あっ、兄さん！！\n……よかった、無事で……っ！" },
+          { speaker: "レオン", icon: "🧑‍🦰", image: IMAGES.leon, text: "……ミナか！？ ここまで来てくれたのか……！\nすまない、イフリートに足をやられてしまってな。" },
+          { speaker: "ガイル", icon: "🛡️", image: IMAGES.gail, text: "よく一人でここまで食い止めたな、あんた……。\nあとは俺たちに任せてくれ！" },
+          { speaker: "レオン", icon: "🧑‍🦰", image: IMAGES.leon, text: "ありがとう。ゆうしゃよ、俺の愛剣『レオンのけん』を託す。\nそれと――氷と聖なる力を束ねる秘伝技『セイントブレイド』を授けよう！" },
+          { speaker: "レオン", icon: "🧑‍🦰", image: IMAGES.leon, text: "イフリートは強烈な全体火傷（インフェルノ）を放ってくる。\n氷の武器・『まもりのじん』・『ひやみず』で耐えて押し切れ！" },
+        ], () => {
+          flags.gotLeonGift = true;
+          grantEquip("leonSword", 1);
+          restorePartyFull();
+          if (!visitedWarps.includes("volcanoPalace")) visitedWarps.push("volcanoPalace");
+          playSe("levelup");
+          phase = "map";
+          message = "⚔️『レオンのけん』（氷属性）を受け取った！\n✨ ゆうしゃは秘伝技『セイントブレイド』を習得！\n（ぜんいん全回復＆🪶いどう先に溶岩宮を登録！）";
+          saveGame();
+          render();
+        });
+      } else if (!flags.gotSealFlame) {
+        startDialogue([
+          { speaker: "レオン", icon: "🧑‍🦰", image: IMAGES.leon, text: "北の『イフリート』が『炎の封印』を持っている。\n『🎒 そうび』でレオンのけんを装備し、全体回復を温存するんだ！" },
+        ]);
+      } else {
+        startDialogue([
+          { speaker: "レオン", icon: "🧑‍🦰", image: IMAGES.leon, text: "三つの封印がそろったな……。\nまおうの しろ は、これまでの敵とは格が違う。無事で戻ってこいよ！" },
+        ]);
+      }
     }
 
     function inspectStele() {
@@ -1528,8 +1735,8 @@
     function inspectBrotherMemo(x, y) {
       startDialogue([
         { speaker: "折れた紋章とメモ", icon: "✨", image: null, text: "地面に古い紋章と、走り書きのメモが落ちている……。" },
-        { speaker: "メモ", icon: "✨", image: null, text: "『ミナへ。奥のミストゴーレムに苦戦したが、俺は無事だ。\n 黒き城へ先を急ぐ。決して無理はするな――兄より』" },
-        { speaker: "ミナ", icon: "🧙‍♀️", image: IMAGES.mina, text: "……兄さん、生きてる！\n絶対追いつこう！ この先のゴーレムを倒して、城へ向かおう！" },
+        { speaker: "メモ", icon: "✨", image: null, text: "『ミナへ。奥のミストゴーレムに苦戦したが、俺は無事だ。\n 炎の洞窟を抜けて黒き城へ向かう。無理はするな――レオンより』" },
+        { speaker: "ミナ", icon: "🧙‍♀️", image: IMAGES.mina, text: "……兄さん、生きてる！\n絶対追いつこう！ この先のゴーレムを倒して、火山へ向かおう！" },
         { speaker: "ガイル", icon: "🛡️", image: IMAGES.gail, text: "おう、頼もしい兄だな！ 俺の『てっぺき』と『アーマーブレイク』で食い止めるぞ！" },
       ], () => {
         flags.foundBrotherMemo = true;
@@ -1542,6 +1749,46 @@
       });
     }
 
+    function inspectIceSwitch(x, y) {
+      const sw = ICE_SWITCHES[`${currentMapId}:${x},${y}`];
+      if (!sw) return;
+      if (flags[sw.flag]) {
+        startDialogue([{ speaker: "氷の結晶", icon: "🧊", image: null, text: "結晶はもう力をはたしている。冷えた溶岩の橋が先に続いている。" }]);
+        return;
+      }
+      startDialogue([
+        { speaker: "氷の結晶", icon: "🧊", image: null, text: "冷たく澄んだ結晶に触れた……！" },
+      ], () => {
+        flags[sw.flag] = true;
+        sw.coolTiles.forEach(({ x: tx, y: ty }) => { maps[currentMapId][ty][tx] = "P"; });
+        playSe("ice");
+        phase = "map";
+        message = sw.message;
+        saveGame();
+        render();
+      });
+    }
+
+    function inspectSealGate(x, y) {
+      if (flags.gotSealWind && flags.gotSealWater && flags.gotSealFlame) {
+        startDialogue([
+          { speaker: "封印の結界扉", icon: "🔒", image: null, text: "🍃風・💧水・🔥炎――三つの封印が共鳴した！\n眩い光が走り、魔王城への結界が砕け散る……！" },
+        ], () => {
+          flags.openedCastleSeal = true;
+          maps[currentMapId][y][x] = "P";
+          playSe("warp");
+          phase = "map";
+          message = "結界が解放された！ 北の 🏰まおうの しろ へ進もう！";
+          saveGame();
+          render();
+        });
+      } else {
+        playSe("bump");
+        message = "強固な結界だ。🍃風・💧水・🔥炎の『三つの封印』が必要だ！";
+        render();
+      }
+    }
+
     // ===== マップ移動 =====
     function moveHero(dx, dy) {
       if (phase !== "map") return;
@@ -1550,14 +1797,18 @@
       if (ny < 0 || ny >= curMap.length || nx < 0 || nx >= curMap[0].length) return;
       const tile = curMap[ny][nx];
 
-      if (["M", "W", "B", "L", "T", "R", "Q"].includes(tile)) {
+      if (tile === "V") return inspectSealGate(nx, ny);
+      if (tile === "U") return inspectIceSwitch(nx, ny);
+
+      if (["M", "W", "B", "L", "T", "R", "Q", "O"].includes(tile)) {
         const msgMap = {
           M: "やまがあって すすめない。",
           W: "かわが ふかくて わたれない。",
           B: "かたい いしかべで ふさがれている。",
-          L: "あつくて ようがんは わたれない。",
+          L: "あつくて ようがんは わたれない。（🧊結晶を探そう）",
           T: "ふかい 木々で とおれない。",
           R: "いせきの かべで ふさがれている。",
+          O: "かたそうな ようがんのかべだ。",
           Q: "封印の扉だ！ 森の北にある『📜石碑』を調べよう。",
         };
         playSe("bump");
@@ -1570,6 +1821,7 @@
       if (tile === "N") return talkMina(nx, ny);
       if (tile === "G") return talkGuard(nx, ny);
       if (tile === "A") return talkGail(nx, ny);
+      if (tile === "J") return talkLeon();
       if (tile === "I") return inspectStele();
       if (tile === "K") return inspectBrotherMemo(nx, ny);
 
@@ -1589,7 +1841,6 @@
       }
 
       if (FIXED_ENEMIES[tile]) {
-        const eData = FIXED_ENEMIES[tile];
         if (tile === "4") {
           startDialogue([
             { speaker: "ドラゴン", icon: "🐉", image: IMAGES.dragon, text: "グルル……闇ガ 我ヲ ムシバム……\nコノ先ヘ 進ムナラ、ワレヲ 倒セ！" },
@@ -1604,11 +1855,18 @@
           ], () => beginBattle(tile, nx, ny, false), "battle");
           return;
         }
+        if (tile === "f") {
+          startDialogue([
+            { speaker: "イフリート", icon: "👹", image: IMAGES.ifrit, text: "グォォォォ……！ 炎ノ封印ヲ 奪イニ来タカ！\n灼熱ノ業火ニ 焼キ尽クシテヤロウ……！" },
+            { speaker: "ミナ", icon: "🧙‍♀️", image: IMAGES.mina, text: "兄さんのぶんまで、絶対に負けない！ 氷の力で押し切ろう！" },
+          ], () => beginBattle(tile, nx, ny, false), "battle");
+          return;
+        }
         if (tile === "7") {
           startDialogue([
-            { speaker: "まおう", icon: "👿", image: IMAGES.demonlord, text: "……ククク。二つの封印を携えてよく来たな。" },
-            { speaker: "まおう", icon: "👿", image: IMAGES.demonlord, text: "最後の希望ごと、ここで闇に沈めてやろう！" },
-            { speaker: "ミナ", icon: "🧙‍♀️", image: IMAGES.mina, text: "負けない！ 兄さんのためにも、この世界のためにも！" },
+            { speaker: "まおう", icon: "👿", image: IMAGES.demonlord, text: "……ククク。三つの封印をすべて携えて来るとはな。" },
+            { speaker: "まおう", icon: "👿", image: IMAGES.demonlord, text: "だがここまでだ！ 闇と炎の渦に、その命ごと沈めてやろう！" },
+            { speaker: "ガイル", icon: "🛡️", image: IMAGES.gail, text: "来い、まおう！ 『まもりのじん』とみんなの絆で受けて立つぞ！" },
           ], () => beginBattle(tile, nx, ny, false), "battle");
           return;
         }
@@ -1625,6 +1883,9 @@
         if (currentMapId === "forest" && nx >= 16 && !visitedWarps.includes("ruinFountain")) {
           visitedWarps.push("ruinFountain");
           message = "古代いせきの 泉で ぜんかいふく！（🪶 いどう先 に登録！）";
+        } else if (currentMapId === "volcano" && ny <= 6 && !visitedWarps.includes("volcanoPalace")) {
+          visitedWarps.push("volcanoPalace");
+          message = "溶岩宮の 温泉で ぜんかいふく！（🪶 いどう先 に登録！）";
         } else {
           message = "HP・MP・状態異常が すべて かいふくした！";
         }
@@ -1635,8 +1896,11 @@
 
       if (tile === "S") {
         playSe("chest");
+        shopTab = "buy";
         phase = "shop";
-        message = "しょうにん「装備も どくけしも そろってるよ！」";
+        message = currentMapId === "volcano"
+          ? "かじや「属性ぶきも 耐火よろいも あるぞ！ いらない装備は『うる』で買い取るぜ」"
+          : "しょうにん「買い物も 装備の売却も どうぞ！」";
         render();
         return;
       }
@@ -1650,6 +1914,7 @@
           if (r.potions) inventory.potions += r.potions;
           if (r.ethers) inventory.ethers += r.ethers;
           if (r.antidotes) inventory.antidotes += r.antidotes;
+          if (r.coolDrops) inventory.coolDrops += r.coolDrops;
           if (r.equipId) grantEquip(r.equipId, 1);
           message = `たからばこ！ ${r.text} を てにいれた！`;
           if (r.equipId) message += "\n（「🎒 そうび」から つけかえ可能！）";
@@ -1661,7 +1926,7 @@
         return;
       }
 
-      let statusNote = "";
+      let statusNotes = [];
       if (tile === "Z") {
         let poisonedNames = [];
         getAliveIds().forEach((id) => {
@@ -1673,20 +1938,38 @@
           }
         });
         playSe("poison");
-        statusNote = poisonedNames.length
+        statusNotes.push(poisonedNames.length
           ? `☠️ 毒沼ダメージ！ ${poisonedNames.join("・")}が どくになった！`
-          : "☠️ 毒沼で HP-2！";
+          : "☠️ 毒沼で HP-2！");
+      } else if (tile === "Y") {
+        let burnedNames = [];
+        getAliveIds().forEach((id) => {
+          const st = getMemberStats(id);
+          members[id].hp = Math.max(1, members[id].hp - 3);
+          if (members[id].status.burnTurns === 0 && Math.random() < 0.35 * (1 - st.burnResist)) {
+            members[id].status.burnTurns = 3;
+            burnedNames.push(members[id].name);
+          }
+        });
+        playSe("burn");
+        statusNotes.push(burnedNames.length
+          ? `♨️ 灼熱床ダメージ！ ${burnedNames.join("・")}が やけどになった！`
+          : "♨️ 灼熱床で HP-3！");
       } else {
-        // マップ上でどく状態でも1歩ごとに軽く1ダメージ（HP1止め）
         const pMembers = getAliveIds().filter((id) => members[id].status.poison);
         if (pMembers.length) {
           pMembers.forEach((id) => { members[id].hp = Math.max(1, members[id].hp - 1); });
-          statusNote = `☠️ ${pMembers.map((id) => members[id].name).join("・")}は どくで 苦しい…`;
+          statusNotes.push(`☠️ ${pMembers.map((id) => members[id].name).join("・")}は どくで 苦しい…`);
+        }
+        const bMembers = getAliveIds().filter((id) => members[id].status.burnTurns > 0);
+        if (bMembers.length) {
+          bMembers.forEach((id) => { members[id].hp = Math.max(1, members[id].hp - 1); });
+          statusNotes.push(`🔥 ${bMembers.map((id) => members[id].name).join("・")}は やけどが 熱い…`);
         }
       }
 
       stepsSinceBattle += 1;
-      const encRate = currentMapId === "castle" ? 0.17 : 0.15;
+      const encRate = currentMapId === "castle" ? 0.18 : currentMapId === "volcano" ? 0.16 : 0.15;
       if (encounterEnabled && stepsSinceBattle >= 3 && Math.random() < encRate) {
         const tpl = pickRandomEnemyTemplate(currentMapId, nx, ny);
         if (tpl) {
@@ -1695,8 +1978,8 @@
         }
       }
 
-      if (!statusNote) playSe("step");
-      message = statusNote || "たんさくちゅう……";
+      if (statusNotes.length === 0) playSe("step");
+      message = statusNotes.length ? statusNotes.join("\n") : "たんさくちゅう……";
       render();
     }
 
@@ -1711,6 +1994,7 @@
       enemy = { ...tpl, atkDownTurns: 0, usedRegen: false };
       defendState = { hero: false, mina: false, gail: false };
       ironwallActor = null;
+      partyGuardTurns = 0;
       pendingPostBattle = null;
       activeActor = getAliveIds()[0] || "hero";
       battleMenuMode = "main";
@@ -1727,7 +2011,7 @@
       if (m.status.sleepTurns > 0) {
         m.status.sleepTurns -= 1;
         message += `\n💤 ${m.name}は ねむっている……`;
-        if (m.status.sleepTurns === 0) message += `（目をさましかけている）`;
+        if (m.status.sleepTurns === 0) message += "（目をさましかけている）";
         endActorTurn(true);
         return;
       }
@@ -1794,7 +2078,7 @@
       if (lvUp) {
         getJoinedIds().forEach((id) => {
           (SPELLS[id] || []).forEach((s) => {
-            if (s.unlockLv > prevLv && s.unlockLv <= members[id].lv) {
+            if (!s.unlockFlag && s.unlockLv > prevLv && s.unlockLv <= members[id].lv) {
               message += `\n✨ ${members[id].name}は『${s.name}』をおぼえた！`;
             }
           });
@@ -1824,6 +2108,10 @@
         flags.gotSealWater = true;
         pendingPostBattle = "mist";
         playSe(lvUp ? "levelup" : "win");
+      } else if (!isRandomBattle && currentEnemyKey === "f") {
+        flags.gotSealFlame = true;
+        pendingPostBattle = "ifrit";
+        playSe(lvUp ? "levelup" : "win");
       } else if (!isRandomBattle && currentEnemyKey === "7") {
         pendingPostBattle = "clear";
         playSe("clear");
@@ -1838,14 +2126,22 @@
     function endActorTurn(skipped = false) {
       battleMenuMode = "main";
 
-      // 行動者の毒ダメージ（眠りスキップ時も判定）
       const actor = members[activeActor];
-      if (actor.hp > 0 && actor.status.poison && enemy.hp > 0) {
+      if (actor.hp > 0 && enemy.hp > 0) {
         const st = getMemberStats(activeActor);
-        const pdmg = Math.max(1, Math.floor(st.maxHp * 0.08));
-        actor.hp = Math.max(1, actor.hp - pdmg);
-        message += `\n☠️ ${actor.name}は どくで ${pdmg} ダメージ！`;
-        playSe("poison");
+        if (actor.status.poison) {
+          const pdmg = Math.max(1, Math.floor(st.maxHp * 0.08));
+          actor.hp = Math.max(1, actor.hp - pdmg);
+          message += `\n☠️ ${actor.name}は どくで ${pdmg} ダメージ！`;
+          playSe("poison");
+        }
+        if (actor.status.burnTurns > 0) {
+          const bdmg = Math.max(1, Math.floor(st.maxHp * 0.07));
+          actor.hp = Math.max(1, actor.hp - bdmg);
+          actor.status.burnTurns -= 1;
+          message += `\n🔥 ${actor.name}は やけどで ${bdmg} ダメージ！` + (actor.status.burnTurns === 0 ? "（治った）" : "");
+          playSe("burn");
+        }
       }
 
       if (enemy.hp === 0) return handleVictory();
@@ -1869,14 +2165,18 @@
     function attack() {
       if (phase !== "player") return;
       const actor = members[activeActor];
-      const st = getMemberStats(activeActor);
-      const res = calcDamage(st.atk, activeActor === "gail" ? 0.2 : activeActor === "mina" ? 0.12 : 0.2);
-      enemy.hp = Math.max(0, enemy.hp - res.damage);
+      const effAtk = getEffectiveAtk(activeActor);
+      const wElem = getWeaponElement(activeActor);
+      const isWeak = Boolean(wElem && enemy.weak && wElem === enemy.weak);
+      const res = calcDamage(effAtk, activeActor === "mina" ? 0.12 : 0.2);
+      const dmg = isWeak ? Math.round(res.damage * 1.5) : res.damage;
+      enemy.hp = Math.max(0, enemy.hp - dmg);
       triggerAnim($("enemyIcon"), "enemy-hit");
-      playSe(res.isCrit ? "crit" : "attack");
+      playSe(isWeak ? "weak" : res.isCrit ? "crit" : "attack");
       message = res.isCrit
-        ? `${actor.name}の かいしん！ ${enemy.name}に ${res.damage} ダメージ！`
-        : `${actor.name}の こうげき！ ${enemy.name}に ${res.damage} ダメージ！`;
+        ? `${actor.name}の かいしん！ ${enemy.name}に ${dmg} ダメージ！`
+        : `${actor.name}の こうげき！ ${enemy.name}に ${dmg} ダメージ！`;
+      if (isWeak) message += `\n★ ${ELEMENT_META[wElem]}弱点ヒット！ ばつぐんだ！`;
       endActorTurn();
     }
 
@@ -1897,7 +2197,7 @@
       if (phase !== "player") return;
       const actor = members[activeActor];
       const st = getMemberStats(activeActor);
-      if (actor.lv < s.unlockLv || actor.mp < s.cost) return;
+      if ((s.unlockFlag && !flags[s.unlockFlag]) || actor.lv < s.unlockLv || actor.mp < s.cost) return;
       actor.mp -= s.cost;
 
       if (s.type === "ironwall") {
@@ -1907,12 +2207,23 @@
         message = `${actor.name}の てっぺき！ 被ダメ60%カット＆敵の攻撃を引きつける！`;
         return endActorTurn();
       }
+      if (s.type === "party_guard") {
+        partyGuardTurns = 2;
+        playSe("guard");
+        message = `${actor.name}の まもりのじん！ 2ターンのあいだ全員の被ダメ35%軽減！`;
+        return endActorTurn();
+      }
       if (s.type === "phys" || s.type === "debuff") {
-        const res = calcDamage(Math.round(st.atk * s.mult), 0.18);
-        enemy.hp = Math.max(0, enemy.hp - res.damage);
+        const effAtk = getEffectiveAtk(activeActor);
+        const wElem = getWeaponElement(activeActor);
+        const isWeak = Boolean(wElem && enemy.weak && wElem === enemy.weak);
+        const res = calcDamage(Math.round(effAtk * s.mult), 0.18);
+        const dmg = isWeak ? Math.round(res.damage * 1.5) : res.damage;
+        enemy.hp = Math.max(0, enemy.hp - dmg);
         triggerAnim($("enemyIcon"), "enemy-hit");
-        playSe(res.isCrit ? "crit" : "attack");
-        message = `${actor.name}の ${s.name}！ ${enemy.name}に ${res.damage} ダメージ！`;
+        playSe(isWeak ? "weak" : res.isCrit ? "crit" : "attack");
+        message = `${actor.name}の ${s.name}！ ${enemy.name}に ${dmg} ダメージ！`;
+        if (isWeak) message += `\n★ ${ELEMENT_META[wElem]}弱点ヒット！`;
         if (s.type === "debuff") {
           enemy.atkDownTurns = 3;
           message += `\n${enemy.name}の こうげき力が 3ターン下がった！`;
@@ -1920,25 +2231,61 @@
         return endActorTurn();
       }
       if (s.type === "double") {
-        const d1 = calcDamage(Math.round(st.atk * s.mult), 0.25).damage;
-        const d2 = calcDamage(Math.round(st.atk * s.mult), 0.25).damage;
+        const effAtk = getEffectiveAtk(activeActor);
+        const wElem = getWeaponElement(activeActor);
+        const isWeak = Boolean(wElem && enemy.weak && wElem === enemy.weak);
+        let d1 = calcDamage(Math.round(effAtk * s.mult), 0.25).damage;
+        let d2 = calcDamage(Math.round(effAtk * s.mult), 0.25).damage;
+        if (isWeak) { d1 = Math.round(d1 * 1.5); d2 = Math.round(d2 * 1.5); }
         enemy.hp = Math.max(0, enemy.hp - (d1 + d2));
         triggerAnim($("enemyIcon"), "enemy-hit");
-        playSe("crit");
+        playSe(isWeak ? "weak" : "crit");
         message = `${actor.name}の ${s.name}！ ${d1} ＋ ${d2} の 2れんぞくダメージ！`;
+        if (isWeak) message += `\n★ ${ELEMENT_META[wElem]}弱点ヒット！`;
+        return endActorTurn();
+      }
+      if (s.type === "hybrid") {
+        const effAtk = getEffectiveAtk(activeActor);
+        let dmg = Math.max(1, Math.round(effAtk * s.mult) + s.base + (actor.lv - 1) * s.lvScale + st.mag + (Math.floor(Math.random() * 5) - 2));
+        const isWeak = Boolean(enemy.weak && s.element === enemy.weak);
+        if (isWeak) dmg = Math.round(dmg * 1.5);
+        enemy.hp = Math.max(0, enemy.hp - dmg);
+        triggerAnim($("enemyIcon"), "enemy-hit");
+        playSe(isWeak ? "weak" : "crit");
+        message = `${actor.name}の ${ELEMENT_META[s.element]}${s.name}！ ${enemy.name}に ${dmg} ダメージ！` + (isWeak ? "\n★ ばつぐんだ！ 弱点ヒット！" : "");
+        return endActorTurn();
+      }
+      if (s.type === "heal_all") {
+        const alive = getAliveIds();
+        const cured = [];
+        const baseAmt = s.base + (actor.lv - 1) * s.lvScale + st.mag;
+        alive.forEach((id) => {
+          const tst = getMemberStats(id);
+          const amt = baseAmt + Math.floor(Math.random() * 6);
+          members[id].hp = Math.min(tst.maxHp, members[id].hp + amt);
+          let didCure = false;
+          if (s.curesPoison && members[id].status.poison) { members[id].status.poison = false; didCure = true; }
+          if (s.curesBurn && members[id].status.burnTurns > 0) { members[id].status.burnTurns = 0; didCure = true; }
+          if (didCure) cured.push(members[id].name);
+        });
+        playSe("heal");
+        message = `${actor.name}は ${s.name}！ ぜんいんのHPが約${baseAmt} かいふく！` + (cured.length ? `\n（${cured.join("・")}の状態異常も治療！）` : "");
         return endActorTurn();
       }
       if (s.element === "heal") {
-        const tid = getLowestHpAliveId();
+        const alive = getAliveIds();
+        const tid = alive.find((id) => {
+          const tst = getMemberStats(id);
+          return members[id].hp === tst.maxHp && ((s.curesPoison && members[id].status.poison) || (s.curesBurn && members[id].status.burnTurns > 0));
+        }) || getLowestHpAliveId();
         const tst = getMemberStats(tid);
         const amount = s.base + (actor.lv - 1) * s.lvScale + st.mag + Math.floor(Math.random() * 5);
         const prev = members[tid].hp;
         members[tid].hp = Math.min(tst.maxHp, members[tid].hp + amount);
-        let extra = "";
-        if (s.curesPoison && members[tid].status.poison) {
-          members[tid].status.poison = false;
-          extra = "（☠️どくも治療！）";
-        }
+        const curedTags = [];
+        if (s.curesPoison && members[tid].status.poison) { members[tid].status.poison = false; curedTags.push("どく"); }
+        if (s.curesBurn && members[tid].status.burnTurns > 0) { members[tid].status.burnTurns = 0; curedTags.push("やけど"); }
+        const extra = curedTags.length ? `（${curedTags.join("・")}治療！）` : "";
         playSe("heal");
         message = `${actor.name}は ${s.name}！ ${members[tid].name}のHP+${members[tid].hp - prev} ${extra}`;
         return endActorTurn();
@@ -1985,12 +2332,21 @@
         playSe("heal");
         message = `${actor.name}は どくけしそう！ ${members[poisoned].name}の どく治療＆HP+10！`;
         endActorTurn();
+      } else if (kind === "coolDrop" && inventory.coolDrops > 0) {
+        inventory.coolDrops -= 1;
+        const burned = getAliveIds().find((id) => members[id].status.burnTurns > 0) || activeActor;
+        members[burned].status.burnTurns = 0;
+        const tst = getMemberStats(burned);
+        members[burned].hp = Math.min(tst.maxHp, members[burned].hp + 15);
+        playSe("heal");
+        message = `${actor.name}は ひやみず！ ${members[burned].name}の やけど治療＆HP+15！`;
+        endActorTurn();
       }
     }
 
     function tryEscape() {
       if (phase !== "player" || !isRandomBattle) return;
-      if (Math.random() < 0.72) {
+      if (Math.random() < 0.7) {
         playSe("escape");
         clearBattleStatuses();
         isRandomBattle = false;
@@ -2006,100 +2362,129 @@
       }
     }
 
+    function applyEnemyHitToMember(tid, rawDmg, burnChance = 0, poisonChance = 0, sleepChance = 0) {
+      const target = members[tid];
+      const tst = getMemberStats(tid);
+      let dmg = Math.max(1, rawDmg - Math.floor(tst.def * 0.6));
+      if (partyGuardTurns > 0) dmg = Math.max(1, Math.ceil(dmg * 0.65));
+      if (ironwallActor === tid) dmg = Math.max(1, Math.ceil(dmg * 0.4));
+      else if (defendState[tid]) dmg = Math.max(1, Math.ceil(dmg * 0.5));
+
+      target.hp = Math.max(0, target.hp - dmg);
+      const cardEl = $(`card_${tid}`);
+      if (cardEl) triggerAnim(cardEl, "hero-damage");
+
+      const notes = [];
+      if (ironwallActor === tid) notes.push("鉄壁");
+      else if (defendState[tid]) notes.push("防御");
+      if (partyGuardTurns > 0) notes.push("陣");
+
+      let line = `${target.name}:${dmg}` + (notes.length ? `(${notes.join("・")})` : "");
+      if (target.hp > 0) {
+        if (target.status.sleepTurns > 0 && Math.random() < 0.5) {
+          target.status.sleepTurns = 0;
+          line += " 覚醒!";
+        }
+        if (sleepChance > 0 && target.status.sleepTurns === 0 && Math.random() < sleepChance) {
+          target.status.sleepTurns = 1;
+          line += " 💤眠り";
+        }
+        if (poisonChance > 0 && !target.status.poison && Math.random() < poisonChance * (1 - tst.poisonResist)) {
+          target.status.poison = true;
+          line += " ☠️どく";
+        }
+        if (burnChance > 0 && target.status.burnTurns === 0 && Math.random() < burnChance * (1 - tst.burnResist)) {
+          target.status.burnTurns = 3;
+          line += " 🔥火傷";
+        }
+      } else {
+        defendState[tid] = false;
+        if (ironwallActor === tid) ironwallActor = null;
+        line += " 💀";
+      }
+      return { dmg, line };
+    }
+
     function enemyAttack() {
       if (phase !== "enemy") return;
 
       if (enemy.isBoss && !enemy.usedRegen && enemy.hp <= enemy.maxHp / 2) {
         enemy.usedRegen = true;
-        enemy.hp = Math.min(enemy.maxHp, enemy.hp + 60);
+        enemy.hp = Math.min(enemy.maxHp, enemy.hp + 140);
         playSe("special");
-        message += `\n${enemy.name}の やみのさいせい！ HP+60！`;
+        message += `\n${enemy.name}の やみのさいせい！ HP+140！`;
         return beginNextRound();
       }
 
       const alive = getAliveIds();
-      let tid = alive[Math.floor(Math.random() * alive.length)];
-      if (ironwallActor && alive.includes(ironwallActor) && Math.random() < 0.8) tid = ironwallActor;
-      const target = members[tid];
-      const tst = getMemberStats(tid);
       const effAtk = enemy.atkDownTurns > 0 ? Math.max(1, Math.round(enemy.atk * 0.8)) : enemy.atk;
       const sp = enemy.special;
       const useSp = sp && Math.random() < sp.rate;
 
-      let rawDmg = 0;
-      let isDrain = false;
-      if (useSp && sp.type === "sleep") {
+      if (useSp && (sp.type === "aoe" || sp.type === "aoe_burn")) {
+        playSe(sp.type === "aoe_burn" ? "burn" : "special");
+        const parts = [];
+        alive.forEach((id) => {
+          const raw = calcDamage(Math.round(effAtk * (sp.power || 0.85))).damage;
+          const r = applyEnemyHitToMember(id, raw, sp.type === "aoe_burn" ? 0.45 : 0);
+          parts.push(r.line);
+        });
+        message += `\n${enemy.name}の ${sp.name}（全体）！\n` + parts.join(" / ");
+      } else if (useSp && sp.type === "sleep") {
+        let tid = alive[Math.floor(Math.random() * alive.length)];
+        if (ironwallActor && alive.includes(ironwallActor) && Math.random() < 0.8) tid = ironwallActor;
+        const target = members[tid];
         playSe("special");
         message += `\n${enemy.name}の ${sp.name}！`;
         if (target.status.sleepTurns === 0 && Math.random() < 0.7) {
           target.status.sleepTurns = Math.random() < 0.5 ? 1 : 2;
           message += ` 💤 ${target.name}は ねむってしまった！`;
         } else {
-          message += ` しかし 効かなかった！`;
+          message += " しかし 効かなかった！";
         }
-        if (enemy.atkDownTurns > 0) enemy.atkDownTurns -= 1;
-        return beginNextRound();
-      } else if (useSp && sp.type === "drain") {
-        isDrain = true;
-        rawDmg = calcDamage(effAtk).damage;
-        playSe("special");
-        message += `\n${enemy.name}の ${sp.name}！`;
-      } else if (useSp && sp.type === "double") {
-        rawDmg = calcDamage(Math.floor(effAtk * 0.65)).damage + calcDamage(Math.floor(effAtk * 0.65)).damage;
-        playSe("special");
-        message += `\n${enemy.name}の ${sp.name}！`;
-      } else if (useSp && (sp.type === "heavy" || sp.type === "poison" || sp.type === "mist")) {
-        rawDmg = calcDamage(Math.round(effAtk * (sp.power || 1.3))).damage;
-        playSe("special");
-        message += `\n${enemy.name}の ${sp.name}！`;
       } else {
-        rawDmg = calcDamage(effAtk).damage;
-        playSe("damage");
-        message += `\n${enemy.name}の こうげき！`;
-      }
+        let tid = alive[Math.floor(Math.random() * alive.length)];
+        if (ironwallActor && alive.includes(ironwallActor) && Math.random() < 0.8) tid = ironwallActor;
+        let rawDmg = 0;
+        let isDrain = false;
+        let burnC = 0, poisonC = 0, sleepC = 0;
 
-      // 防具のDEF軽減 ＋ 防御/鉄壁カット
-      let dmg = Math.max(1, rawDmg - Math.floor(tst.def * 0.6));
-      if (ironwallActor === tid) {
-        dmg = Math.max(1, Math.ceil(dmg * 0.4));
-      } else if (defendState[tid]) {
-        dmg = Math.max(1, Math.ceil(dmg * 0.5));
-      }
-
-      target.hp = Math.max(0, target.hp - dmg);
-      message += ` ${target.name}に ${dmg} ダメージ！`;
-      if (ironwallActor === tid) message += "（🏰鉄壁）";
-      else if (defendState[tid]) message += "（🛡️防御）";
-
-      if (target.hp > 0 && target.status.sleepTurns > 0 && Math.random() < 0.5) {
-        target.status.sleepTurns = 0;
-        message += `\n${target.name}は おどろいて 目をさました！`;
-      }
-      if (target.hp > 0 && useSp && (sp.type === "poison" || sp.type === "mist")) {
-        if (sp.type === "mist" && Math.random() < 0.45 && target.status.sleepTurns === 0) {
-          target.status.sleepTurns = 1;
-          message += `\n💤 ${target.name}は 霧にまかれて ねむった！`;
-        } else if (!target.status.poison && Math.random() < 0.55 * (1 - tst.poisonResist)) {
-          target.status.poison = true;
-          message += `\n☠️ ${target.name}は どくになった！`;
+        if (useSp && sp.type === "drain") {
+          isDrain = true;
+          rawDmg = calcDamage(effAtk).damage;
+          playSe("special");
+          message += `\n${enemy.name}の ${sp.name}！`;
+        } else if (useSp && sp.type === "double") {
+          rawDmg = calcDamage(Math.floor(effAtk * 0.65)).damage + calcDamage(Math.floor(effAtk * 0.65)).damage;
+          playSe("special");
+          message += `\n${enemy.name}の ${sp.name}！`;
+        } else if (useSp && (sp.type === "heavy" || sp.type === "poison" || sp.type === "mist" || sp.type === "burn")) {
+          rawDmg = calcDamage(Math.round(effAtk * (sp.power || 1.3))).damage;
+          if (sp.type === "poison") poisonC = 0.55;
+          if (sp.type === "burn") burnC = 0.55;
+          if (sp.type === "mist") {
+            if (Math.random() < 0.45) sleepC = 1;
+            else poisonC = 0.55;
+          }
+          playSe(sp.type === "burn" ? "burn" : "special");
+          message += `\n${enemy.name}の ${sp.name}！`;
+        } else {
+          rawDmg = calcDamage(effAtk).damage;
+          playSe("damage");
+          message += `\n${enemy.name}の こうげき！`;
         }
-      }
-      if (isDrain) {
-        const drain = Math.max(3, Math.floor(dmg / 2));
-        enemy.hp = Math.min(enemy.maxHp, enemy.hp + drain);
-        message += `（敵HP+${drain}）`;
-      }
 
-      const cardEl = $(`card_${tid}`);
-      if (cardEl) triggerAnim(cardEl, "hero-damage");
-
-      if (target.hp === 0) {
-        defendState[tid] = false;
-        if (ironwallActor === tid) ironwallActor = null;
-        message += `\n${target.name}は ちからつきた……`;
+        const r = applyEnemyHitToMember(tid, rawDmg, burnC, poisonC, sleepC);
+        message += ` ${r.line}`;
+        if (isDrain) {
+          const drain = Math.max(3, Math.floor(r.dmg / 2));
+          enemy.hp = Math.min(enemy.maxHp, enemy.hp + drain);
+          message += `（敵HP+${drain}）`;
+        }
       }
 
       if (enemy.atkDownTurns > 0) enemy.atkDownTurns -= 1;
+      if (partyGuardTurns > 0) partyGuardTurns -= 1;
 
       if (getAliveIds().length === 0) {
         playSe("gameover");
@@ -2139,11 +2524,36 @@
       if (phase === "win" && pendingPostBattle === "mist") {
         pendingPostBattle = null;
         startDialogue([
-          { speaker: "ミナ", icon: "🧙‍♀️", image: IMAGES.mina, text: "『水の封印』がもどったよ！\nこれで、まおうの しろへの道が開いたね！" },
-          { speaker: "ガイル", icon: "🛡️", image: IMAGES.gail, text: "よし、兄さんの行方を追うためにも、装備を整えて乗り込むぞ！" },
+          { speaker: "ミナ", icon: "🧙‍♀️", image: IMAGES.mina, text: "『水の封印』がもどったよ！\n兄さんは北の『ほのおのどうくつ』へ向かったみたい……！" },
+          { speaker: "ガイル", icon: "🛡️", image: IMAGES.gail, text: "よし、装備と『どくけし・ひやみず』を整えて追いかけるぞ！" },
         ], () => {
           phase = "map";
-          message = "💧『水の封印』獲得！ すぐ北の 🏰まおうの しろ へ進もう！";
+          message = "💧『水の封印』獲得！ すぐ北の 🌋ほのおのどうくつ へ進もう！";
+          saveGame();
+          render();
+        }, "battle");
+        return;
+      }
+      if (phase === "win" && pendingPostBattle === "ifrit") {
+        pendingPostBattle = null;
+        const allThree = flags.gotSealWind && flags.gotSealWater && flags.gotSealFlame;
+        const lines = [
+          { speaker: "イフリート", icon: "👹", image: IMAGES.ifrit, text: "グ……見事ダ。最後ノ『炎ノ封印』ヲ 認メヨウ……。" },
+          { speaker: "ミナ", icon: "🧙‍♀️", image: IMAGES.mina, text: "三つの封印が、ぜんぶそろった……！" },
+        ];
+        if (allThree) {
+          lines.push({ speaker: "ガイル", icon: "🛡️", image: IMAGES.gail, text: "おお、北の結界扉（🔒）が光って砕けたぞ！ いよいよ 🏰まおうの しろ だ！" });
+        }
+        startDialogue(lines, () => {
+          if (allThree) {
+            maps.volcano[2][9] = "P";
+            flags.openedCastleSeal = true;
+            playSe("warp");
+            message = "🔥『炎の封印』獲得！ 三つの封印が共鳴し、🏰まおうの しろ への道が開いた！";
+          } else {
+            message = "🔥『炎の封印』獲得！ 残りの封印も集めよう！";
+          }
+          phase = "map";
           saveGame();
           render();
         }, "battle");
@@ -2152,12 +2562,12 @@
       if (phase === "win" && pendingPostBattle === "clear") {
         pendingPostBattle = null;
         startDialogue([
-          { speaker: "まおう", icon: "👿", image: IMAGES.demonlord, text: "グッ……見事だ、三人の勇者たちよ。\nだが『最後の封印』の秘密は、まだ闇の中にある……。" },
-          { speaker: "ミナ", icon: "🧙‍♀️", image: IMAGES.mina, text: "勝ったよ！ 兄さん、きっとどこかで見ててくれたよね！" },
-          { speaker: "ガイル", icon: "🛡️", image: IMAGES.gail, text: "ははっ、最高の旅だったな！ さあ、みんな胸を張って帰ろう！" },
+          { speaker: "まおう", icon: "👿", image: IMAGES.demonlord, text: "グッ……まさか三つの封印を極め、我が力をも越えるとは……。" },
+          { speaker: "ミナ", icon: "🧙‍♀️", image: IMAGES.mina, text: "勝ったよ……！ 兄さんも村のみんなも、これで安心できるね！" },
+          { speaker: "ガイル", icon: "🛡️", image: IMAGES.gail, text: "ははっ、最高の旅だったな！ さあレオンのところへ戻って、みんなに報告しよう！" },
         ], () => {
           phase = "clear";
-          message = `🎉 ステップ5-3 クリア！（${battlesWon}勝）\n第2章『きりのもり』＆ガイル加入＆本格装備システム 制覇！`;
+          message = `🎉 完全クリア！（${battlesWon}勝）\n三つの封印と、黒き城――全4章 制覇おめでとう！`;
           render();
         }, "battle");
         return;
@@ -2185,11 +2595,13 @@
       showWorldMap = false;
       defendState = { hero: false, mina: false, gail: false };
       ironwallActor = null;
+      partyGuardTurns = 0;
       pendingPostBattle = null;
       battleMenuMode = "main";
+      shopTab = "buy";
       activeActor = "hero";
       phase = "map";
-      message = "『三つの封印と、黒き城』第2章対応版！\nまずは ひだりの 村長（👴）に はなしかけよう。";
+      message = "『三つの封印と、黒き城』第3章対応・v6版！\nまずは ひだりの 村長（👴）に はなしかけよう。";
       render();
     }
 
@@ -2211,6 +2623,8 @@
     $("openEquipBtn").onclick = () => { if (phase === "map") { phase = "equip"; equipPickingSlot = null; playSe("step"); message = "ぶき・ぼうぐ・アクセを 自由につけかえよう！"; render(); } };
     $("closePickerBtn").onclick = () => { equipPickingSlot = null; playSe("step"); render(); };
     $("openWarpBtn").onclick = () => { if (phase === "map") { phase = "warp"; playSe("step"); message = "行ったことのある拠点へ ワープできるぞ！"; render(); } };
+    $("shopBuyTab").onclick = () => { shopTab = "buy"; playSe("step"); render(); };
+    $("shopSellTab").onclick = () => { shopTab = "sell"; playSe("step"); render(); };
     $("upBtn").onclick = () => moveHero(0, -1);
     $("downBtn").onclick = () => moveHero(0, 1);
     $("leftBtn").onclick = () => moveHero(-1, 0);
@@ -2226,6 +2640,7 @@
     $("potionBtn").onclick = () => useBattleItem("potion");
     $("etherBtn").onclick = () => useBattleItem("ether");
     $("antidoteBtn").onclick = () => useBattleItem("antidote");
+    $("coolDropBtn").onclick = () => useBattleItem("coolDrop");
     $("toMapBtn").onclick = returnToMap;
     $("saveBtn").onclick = () => {
       if (phase !== "map") return;
