@@ -3,28 +3,32 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>三つの封印と、黒き城 - ステップ5-2（20×20拡張版）</title>
+  <title>三つの封印と、黒き城 - ステップ5-3（第2章＆本格装備）</title>
   <style>
     body {
       background: #111;
       color: #fff;
       font-family: sans-serif;
       max-width: 420px;
-      margin: 14px auto;
-      padding: 0 12px 20px;
+      margin: 12px auto;
+      padding: 0 10px 24px;
     }
     .window {
       border: 2px solid #fff;
       border-radius: 8px;
-      padding: 12px 14px;
+      padding: 10px 12px;
       margin-bottom: 10px;
       background: #000;
     }
-    .boss-window,
     .castle-window {
       border-color: #c084fc;
       box-shadow: 0 0 14px rgba(192, 132, 252, 0.35);
       background: #12061c;
+    }
+    .forest-window {
+      border-color: #34d399;
+      box-shadow: 0 0 12px rgba(52, 211, 153, 0.25);
+      background: #061410;
     }
     .party-header {
       display: flex;
@@ -32,31 +36,29 @@
       align-items: center;
       gap: 6px;
       margin-bottom: 8px;
-      font-size: 13px;
+      font-size: 12px;
       flex-wrap: wrap;
     }
-    .party-header-left {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
+    .party-header-left,
     .party-header-right {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
+      flex-wrap: wrap;
     }
-    .gold-text {
-      color: #ffd700;
-      font-weight: bold;
-    }
+    .gold-text { color: #ffd700; font-weight: bold; font-size: 13px; }
     .seal-badge {
-      font-size: 11px;
-      padding: 2px 6px;
+      font-size: 10px;
+      padding: 2px 5px;
       border-radius: 4px;
+      border: 1px solid #4ade80;
       background: #14532d;
       color: #86efac;
-      border: 1px solid #4ade80;
+    }
+    .seal-water {
+      border-color: #38bdf8;
+      background: #0c4a6e;
+      color: #bae6fd;
     }
     .mini-btn {
       width: auto;
@@ -67,146 +69,101 @@
       border-color: #888;
       color: #ddd;
     }
-    .mini-btn.enc-on {
-      border-color: #f59e0b;
-      color: #fde68a;
-    }
-    .mini-btn.map-open {
-      border-color: #38bdf8;
-      color: #7dd3fc;
-    }
+    .mini-btn.enc-on { border-color: #f59e0b; color: #fde68a; }
+    .mini-btn.active-btn { border-color: #38bdf8; color: #7dd3fc; }
 
-    /* パーティカード */
+    /* パーティカード（上段2列＋ガイル横長） */
     .party-grid {
       display: grid;
       grid-template-columns: 1fr;
-      gap: 8px;
+      gap: 6px;
     }
-    .party-grid.two-cols {
+    .party-grid.has-mina {
       grid-template-columns: 1fr 1fr;
     }
     .member-card {
       border: 1px solid #555;
       border-radius: 6px;
-      padding: 8px;
+      padding: 7px 8px;
       background: #0b0b0d;
       transition: border-color 0.2s ease, opacity 0.2s ease;
     }
-    .member-card.defending-state {
-      border-color: #38bdf8;
+    .member-card.span-2 {
+      grid-column: 1 / -1;
     }
     .member-card.active-turn {
       border-color: #ffd700;
       box-shadow: 0 0 8px rgba(255, 215, 0, 0.35);
     }
-    .member-card.ko-member {
-      opacity: 0.45;
-      border-color: #7f1d1d;
-    }
-    .member-top {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
+    .member-card.defending-state { border-color: #38bdf8; }
+    .member-card.ko-member { opacity: 0.45; border-color: #7f1d1d; }
+    .member-top { display: flex; align-items: center; gap: 6px; }
     .member-avatar {
-      width: 30px;
-      height: 30px;
+      width: 28px;
+      height: 28px;
       border-radius: 4px;
       background: #1f1f24;
       border: 1px solid #444;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 18px;
+      font-size: 16px;
       flex-shrink: 0;
       overflow: hidden;
     }
-    .member-avatar img,
-    .portrait-box img,
-    .tile img {
+    .member-avatar img, .portrait-box img, .tile img, .enemy-icon img {
       width: 100%;
       height: 100%;
       object-fit: contain;
       display: block;
     }
-    .member-meta {
-      font-size: 12px;
-      line-height: 1.25;
-      min-width: 0;
-    }
-    .member-name-row {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
-    .member-meta strong {
-      font-size: 13px;
-    }
-    .defend-badge {
-      font-size: 10px;
+    .member-meta { font-size: 11px; line-height: 1.25; min-width: 0; }
+    .member-name-row { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+    .member-meta strong { font-size: 12px; }
+    .state-badge {
+      font-size: 9px;
       padding: 1px 4px;
       border-radius: 3px;
-      background: #0c4a6e;
-      color: #7dd3fc;
-      border: 1px solid #38bdf8;
+      border: 1px solid;
+      line-height: 1.1;
     }
-    .hp-label {
-      margin-top: 5px;
-      font-size: 11px;
-    }
+    .badge-def { background: #0c4a6e; color: #7dd3fc; border-color: #38bdf8; }
+    .badge-poison { background: #3b0764; color: #e9d5ff; border-color: #a855f7; }
+    .badge-sleep { background: #1e293b; color: #cbd5e1; border-color: #64748b; }
+    .hp-label { margin-top: 4px; font-size: 10px; }
     .bar-wrap {
       width: 100%;
-      height: 9px;
+      height: 8px;
       background: #222;
-      border: 1px solid #fff;
-      border-radius: 5px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
       overflow: hidden;
-      margin-top: 3px;
+      margin-top: 2px;
     }
-    .enemy-bar {
-      max-width: 240px;
-      height: 12px;
-      margin: 8px auto 0;
-    }
-    .bar-fill {
-      height: 100%;
-      width: 100%;
-      background: #3cd070;
-      transition: width 0.3s ease, background-color 0.3s ease;
-    }
+    .enemy-bar { max-width: 240px; height: 11px; margin: 7px auto 0; }
+    .bar-fill { height: 100%; width: 100%; background: #3cd070; transition: width 0.25s ease; }
     .member-stats {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px 8px;
-      margin-top: 5px;
-      font-size: 11px;
+      gap: 4px 7px;
+      margin-top: 4px;
+      font-size: 10px;
       color: #d4d4d8;
     }
 
-    /* 2Dマップ（9×9スクロール表示） */
+    /* マップ */
     .map-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
-      margin-bottom: 6px;
-    }
-    .map-title {
-      font-size: 13px;
-      font-weight: bold;
-      letter-spacing: 0.5px;
-    }
-    .castle-title {
-      color: #e879f9;
-    }
-    .map-subrow {
-      display: flex;
-      align-items: center;
       gap: 6px;
-      font-size: 11px;
-      color: #aaa;
-      flex-shrink: 0;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
     }
+    .map-title { font-size: 12px; font-weight: bold; }
+    .castle-title { color: #e879f9; }
+    .forest-title { color: #6ee7b7; }
+    .map-subrow { display: flex; align-items: center; gap: 5px; font-size: 11px; color: #aaa; }
     .map-grid {
       display: grid;
       grid-template-columns: repeat(9, 1fr);
@@ -220,14 +177,12 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 20px;
+      font-size: 19px;
       border-radius: 3px;
       user-select: none;
       overflow: hidden;
-      padding: 1px;
       box-sizing: border-box;
     }
-    /* マップ1（草原） */
     .tile-grass { background: #234d20; }
     .tile-path { background: #7d6242; }
     .tile-mountain { background: #4a4a52; }
@@ -235,7 +190,11 @@
     .tile-inn { background: #2f6f4e; }
     .tile-shop { background: #6b5320; }
     .tile-npc { background: #3b4f2b; }
-    /* マップ2（魔王の城） */
+    .tile-forest-floor { background: #1a3b2a; }
+    .tile-tree { background: #12291c; }
+    .tile-swamp { background: #3f2854; }
+    .tile-ruin-wall { background: #475569; }
+    .tile-gate { background: #713f12; }
     .tile-floor { background: #2e2a36; }
     .tile-wall { background: #4b4456; }
     .tile-lava { background: #7c2d12; }
@@ -243,12 +202,9 @@
     .tile-fountain { background: #1d4ed8; }
     .tile-portal { background: #4c1d95; }
     .tile-boss { background: #2d1240; }
-    .hero-tile {
-      box-shadow: inset 0 0 0 2px #ffd700;
-      font-size: 22px;
-    }
+    .hero-tile { box-shadow: inset 0 0 0 2px #ffd700; font-size: 21px; }
 
-    /* 20×20 全体ミニマップ */
+    /* ミニマップ */
     .minimap-panel {
       margin-top: 8px;
       padding: 8px;
@@ -256,13 +212,7 @@
       border-radius: 6px;
       background: #0d0d12;
     }
-    .minimap-title {
-      font-size: 11px;
-      color: #7dd3fc;
-      text-align: center;
-      margin-bottom: 6px;
-      font-weight: bold;
-    }
+    .minimap-title { font-size: 11px; color: #7dd3fc; text-align: center; margin-bottom: 6px; font-weight: bold; }
     .minimap-grid {
       display: grid;
       grid-template-columns: repeat(20, 1fr);
@@ -273,16 +223,16 @@
       padding: 2px;
       border-radius: 4px;
     }
-    .mm-cell {
-      aspect-ratio: 1 / 1;
-      border-radius: 1px;
-    }
+    .mm-cell { aspect-ratio: 1 / 1; border-radius: 1px; }
     .mm-grass { background: #275923; }
+    .mm-forest { background: #1e4230; }
+    .mm-tree { background: #0f2418; }
+    .mm-swamp { background: #6b21a8; }
     .mm-path { background: #9c794e; }
     .mm-mountain { background: #5a5a66; }
     .mm-water { background: #2563eb; }
     .mm-floor { background: #3f3a4a; }
-    .mm-wall { background: #60586e; }
+    .mm-wall { background: #64748b; }
     .mm-lava { background: #c2410c; }
     .mm-carpet { background: #991b1b; }
     .mm-inn { background: #22c55e; }
@@ -291,111 +241,79 @@
     .mm-chest { background: #fde047; }
     .mm-enemy { background: #ef4444; }
     .mm-portal { background: #a855f7; }
-    .mm-hero {
-      background: #ffffff;
-      box-shadow: 0 0 0 1px #ffd700;
-    }
-    .minimap-legend {
-      margin-top: 6px;
-      font-size: 10px;
-      color: #bbb;
-      text-align: center;
-      line-height: 1.4;
-    }
+    .mm-event { background: #f472b6; }
+    .mm-hero { background: #fff; box-shadow: 0 0 0 1px #ffd700; }
+    .minimap-legend { margin-top: 6px; font-size: 10px; color: #bbb; text-align: center; }
 
-    .map-legend {
-      margin-top: 8px;
-      font-size: 11px;
-      color: #bbb;
-      text-align: center;
-    }
-    .save-status {
-      margin-top: 4px;
-      font-size: 11px;
-      color: #999;
-      text-align: center;
-    }
+    .map-legend { margin-top: 6px; font-size: 11px; color: #bbb; text-align: center; }
+    .save-status { margin-top: 4px; font-size: 10px; color: #999; text-align: center; }
 
-    /* 敵・ショップ・会話・ログ */
-    .battle-meta-row {
+    /* 装備＆ワープ画面 */
+    .panel-title { font-weight: bold; color: #ffd700; text-align: center; margin-bottom: 8px; font-size: 14px; }
+    .tab-row { display: flex; gap: 6px; margin-bottom: 8px; }
+    .tab-row button { margin-top: 0; padding: 7px 6px; font-size: 13px; border-width: 1px; border-color: #666; color: #ccc; }
+    .tab-row button.tab-active { border-color: #ffd700; color: #ffd700; background: #1f1b0a; }
+    .slot-card {
+      border: 1px solid #444;
+      border-radius: 6px;
+      padding: 8px;
+      margin-bottom: 6px;
+      background: #0d0d12;
       display: flex;
-      justify-content: center;
+      justify-content: space-between;
       align-items: center;
       gap: 8px;
-      margin-bottom: 6px;
+    }
+    .slot-info { font-size: 12px; line-height: 1.35; }
+    .slot-label { color: #93c5fd; font-size: 11px; font-weight: bold; }
+    .slot-card button { width: auto; margin-top: 0; padding: 6px 10px; font-size: 12px; }
+    .equip-list { max-height: 230px; overflow-y: auto; padding-right: 2px; }
+    .equip-opt {
+      margin-top: 6px;
+      padding: 8px 10px;
+      font-size: 12px;
+      text-align: left;
+      border-width: 1px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .equip-opt-top { display: flex; justify-content: space-between; width: 100%; font-weight: bold; }
+    .equip-opt-sub { font-size: 11px; color: #bbb; font-weight: normal; }
+    .equip-owner { font-size: 10px; color: #fde68a; }
+    .stat-diff-pos { color: #4ade80; }
+    .stat-diff-neg { color: #f87171; }
+    .inv-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      background: #111827;
+      border: 1px solid #374151;
+      border-radius: 6px;
+      padding: 6px 8px;
+      margin-bottom: 8px;
+      gap: 6px;
       flex-wrap: wrap;
     }
-    .stage-info {
-      font-size: 12px;
-      color: #aaa;
-      letter-spacing: 1px;
-    }
-    .boss-badge {
-      color: #e879f9;
-      font-weight: bold;
-    }
-    .encount-badge {
-      color: #fde68a;
-      font-weight: bold;
-    }
-    .weak-badge {
-      font-size: 11px;
-      padding: 2px 7px;
-      border-radius: 10px;
-      background: #1f2937;
-      border: 1px solid #6b7280;
-      color: #f3f4f6;
-    }
-    .enemy-area {
-      text-align: center;
-      padding: 16px;
-    }
-    .enemy-icon {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 112px;
-      height: 112px;
-      font-size: 64px;
-      line-height: 1.2;
-      margin-bottom: 4px;
-      transition: opacity 0.4s ease, filter 0.4s ease;
-    }
-    .enemy-icon img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-    }
-    .defeated {
-      opacity: 0.25;
-      filter: grayscale(1);
-    }
-    .shop-title {
-      font-weight: bold;
-      color: #ffd700;
-      margin-bottom: 6px;
-      text-align: center;
-    }
-    .shop-item {
-      margin-top: 6px;
-    }
-    .shop-desc {
-      font-size: 12px;
-      color: #bbb;
-      margin-top: 2px;
-      padding-left: 4px;
-    }
+    .inv-bar button { width: auto; margin-top: 0; padding: 4px 8px; font-size: 11px; border-width: 1px; }
 
-    /* 会話ウィンドウ（顔グラ付き） */
-    .dialogue-box {
-      display: flex;
-      gap: 12px;
-      align-items: flex-start;
-      min-height: 82px;
-    }
+    /* 戦闘・会話・ショップ */
+    .battle-meta-row { display: flex; justify-content: center; align-items: center; gap: 6px; margin-bottom: 6px; flex-wrap: wrap; }
+    .stage-info { font-size: 11px; color: #aaa; letter-spacing: 0.5px; }
+    .boss-badge { color: #e879f9; font-weight: bold; }
+    .encount-badge { color: #fde68a; font-weight: bold; }
+    .debuff-badge { font-size: 10px; padding: 2px 6px; border-radius: 10px; background: #450a0a; border: 1px solid #f87171; color: #fecaca; }
+    .weak-badge { font-size: 10px; padding: 2px 6px; border-radius: 10px; background: #1f2937; border: 1px solid #6b7280; color: #f3f4f6; }
+    .enemy-area { text-align: center; padding: 14px; }
+    .enemy-icon { display: inline-flex; align-items: center; justify-content: center; width: 108px; height: 108px; font-size: 62px; margin-bottom: 4px; }
+    .defeated { opacity: 0.25; filter: grayscale(1); }
+    .shop-item { margin-top: 6px; }
+    .shop-desc { font-size: 11px; color: #bbb; margin-top: 2px; padding-left: 4px; }
+    .dialogue-box { display: flex; gap: 10px; align-items: flex-start; min-height: 78px; }
     .portrait-box {
-      width: 68px;
-      height: 68px;
+      width: 64px;
+      height: 64px;
       flex-shrink: 0;
       border: 2px solid #999;
       border-radius: 6px;
@@ -403,118 +321,41 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 40px;
+      font-size: 38px;
       overflow: hidden;
     }
-    .dialogue-body {
-      flex: 1;
-      min-width: 0;
-    }
-    .dialogue-speaker {
-      font-size: 12px;
-      font-weight: bold;
-      color: #ffd700;
-      margin-bottom: 4px;
-    }
-    .dialogue-text {
-      font-size: 14px;
-      line-height: 1.55;
-      white-space: pre-line;
-    }
-    .dialogue-step {
-      margin-top: 6px;
-      font-size: 11px;
-      color: #888;
-      text-align: right;
-    }
+    .dialogue-body { flex: 1; min-width: 0; }
+    .dialogue-speaker { font-size: 12px; font-weight: bold; color: #ffd700; margin-bottom: 4px; }
+    .dialogue-text { font-size: 13px; line-height: 1.5; white-space: pre-line; }
+    .dialogue-step { margin-top: 5px; font-size: 11px; color: #888; text-align: right; }
+    .log { min-height: 62px; line-height: 1.5; white-space: pre-line; font-size: 13px; }
+    .turn-indicator { text-align: center; font-size: 13px; font-weight: bold; color: #ffd700; margin-bottom: 8px; }
 
-    .log {
-      min-height: 68px;
-      line-height: 1.55;
-      white-space: pre-line;
-      font-size: 14px;
-    }
-    .turn-indicator {
-      text-align: center;
-      font-size: 13px;
-      font-weight: bold;
-      color: #ffd700;
-      margin-bottom: 8px;
-    }
-
-    /* コマンド枠 */
-    .cmd-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-    .cmd-grid button {
-      margin-top: 0;
-      padding: 12px 8px;
-      font-size: 15px;
-    }
-    .magic-list {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 6px;
-    }
+    /* ボタン */
+    .cmd-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .cmd-grid button { margin-top: 0; padding: 11px 8px; font-size: 14px; }
+    .magic-list { display: grid; grid-template-columns: 1fr; gap: 6px; }
     .magic-list button {
       margin-top: 0;
-      padding: 10px 10px;
-      font-size: 14px;
+      padding: 9px 10px;
+      font-size: 13px;
       text-align: left;
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
-    .spell-meta {
-      font-size: 12px;
-      color: #ccc;
-      font-weight: normal;
-    }
-    .back-btn {
-      margin-top: 8px;
-      padding: 9px;
-      font-size: 14px;
-      border-color: #888;
-      color: #ddd;
-    }
-    .escape-btn {
-      margin-top: 8px;
-      padding: 9px;
-      font-size: 14px;
-      border-color: #9ca3af;
-      color: #e5e7eb;
-    }
-    .save-row {
-      display: flex;
-      gap: 8px;
-      margin-top: 10px;
-    }
-    .save-row button {
-      margin-top: 0;
-      padding: 8px;
-      font-size: 13px;
-      border-color: #888;
-      color: #ddd;
-    }
-    .dpad {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      max-width: 240px;
-      margin: 0 auto;
-    }
-    .dpad button {
-      margin-top: 0;
-      padding: 12px 0;
-      font-size: 20px;
-    }
+    .spell-meta { font-size: 11px; color: #ccc; font-weight: normal; }
+    .util-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+    .util-row button { margin-top: 0; padding: 8px; font-size: 13px; border-color: #60a5fa; color: #bfdbfe; }
+    .save-row { display: flex; gap: 8px; margin-top: 6px; }
+    .save-row button { margin-top: 0; padding: 7px; font-size: 12px; border-color: #888; color: #ddd; }
+    .dpad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 240px; margin: 0 auto; }
+    .dpad button { margin-top: 0; padding: 12px 0; font-size: 20px; }
     button {
       width: 100%;
-      padding: 11px 12px;
+      padding: 10px 12px;
       margin-top: 8px;
-      font-size: 16px;
+      font-size: 15px;
       font-weight: bold;
       background: #000;
       color: #fff;
@@ -523,126 +364,46 @@
       cursor: pointer;
       touch-action: manipulation;
     }
-    button:active {
-      background: #333;
-    }
-    button:disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
-    }
-    .accent-btn {
-      border-color: #ffd700;
-      color: #ffd700;
-    }
+    button:active { background: #333; }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+    .accent-btn { border-color: #ffd700; color: #ffd700; }
+    .back-btn { margin-top: 8px; padding: 8px; font-size: 13px; border-color: #888; color: #ddd; }
+    .escape-btn { margin-top: 8px; padding: 8px; font-size: 13px; border-color: #9ca3af; color: #e5e7eb; }
 
-    /* hidden 制御 */
-    .cmd-grid[hidden],
-    .save-row[hidden],
-    .dpad[hidden],
-    .submenu[hidden],
-    .minimap-panel[hidden],
-    .member-card[hidden],
-    .seal-badge[hidden],
-    .defend-badge[hidden],
-    .weak-badge[hidden],
-    .turn-indicator[hidden],
-    .escape-btn[hidden],
-    .log[hidden],
-    .window[hidden],
-    div[hidden] {
-      display: none;
-    }
+    [hidden] { display: none !important; }
 
-    /* アニメーション */
     @keyframes shake {
-      0%   { transform: translateX(0); }
-      20%  { transform: translateX(-8px); }
-      40%  { transform: translateX(8px); }
-      60%  { transform: translateX(-5px); }
-      80%  { transform: translateX(5px); }
-      100% { transform: translateX(0); }
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-7px); }
+      75% { transform: translateX(7px); }
     }
     @keyframes enemyHit {
-      0%   { transform: translateX(0); opacity: 1; }
-      15%  { transform: translateX(-10px); opacity: 0.3; }
-      30%  { transform: translateX(10px); opacity: 1; }
-      45%  { transform: translateX(-7px); opacity: 0.4; }
-      60%  { transform: translateX(7px); opacity: 1; }
-      80%  { transform: translateX(-3px); opacity: 0.7; }
-      100% { transform: translateX(0); opacity: 1; }
+      0%, 100% { transform: translateX(0); opacity: 1; }
+      20% { transform: translateX(-9px); opacity: 0.35; }
+      55% { transform: translateX(9px); opacity: 1; }
     }
-    @keyframes damageFlash {
-      0%, 100% { border-color: #555; background-color: #0b0b0d; }
-      25%, 75% { border-color: #ff4d4f; background-color: #3a0d0e; }
-    }
-    .enemy-hit {
-      animation: enemyHit 0.38s ease;
-    }
-    .hero-damage {
-      animation: shake 0.35s ease, damageFlash 0.35s ease;
-    }
+    .enemy-hit { animation: enemyHit 0.35s ease; }
+    .hero-damage { animation: shake 0.32s ease; }
   </style>
 </head>
 <body>
-  <!-- パーティ・ステータス枠（常時表示） -->
+  <!-- パーティ・ステータス枠 -->
   <div class="window" id="partyWindow">
     <div class="party-header">
       <div class="party-header-left">
         <span class="gold-text"><span id="heroGold"></span> G</span>
-        <span class="seal-badge" id="sealBadge" hidden>🍃 風の封印</span>
+        <span class="seal-badge" id="sealWindBadge" hidden>🍃 風</span>
+        <span class="seal-badge seal-water" id="sealWaterBadge" hidden>💧 水</span>
       </div>
       <div class="party-header-right">
         <button id="encToggleBtn" class="mini-btn" type="button"></button>
         <button id="muteBtn" class="mini-btn" type="button"></button>
       </div>
     </div>
-
-    <div class="party-grid" id="partyGrid">
-      <!-- ゆうしゃ -->
-      <div class="member-card" id="heroCard">
-        <div class="member-top">
-          <div class="member-avatar" id="heroAvatar"></div>
-          <div class="member-meta">
-            <div class="member-name-row">
-              <strong id="heroName"></strong>
-              <span class="defend-badge" id="heroDefBadge" hidden>🛡️防御</span>
-            </div>
-            <div>Lv.<span id="heroLv"></span> EXP <span id="heroExp"></span>/<span id="heroNextExp"></span></div>
-          </div>
-        </div>
-        <div class="hp-label">HP: <span id="heroHp"></span> / <span id="heroMaxHp"></span></div>
-        <div class="bar-wrap"><div class="bar-fill" id="heroHpBar"></div></div>
-        <div class="member-stats">
-          <span>MP <span id="heroMp"></span>/<span id="heroMaxMp"></span></span>
-          <span>ATK <span id="heroAtk"></span></span>
-          <span>MAG +<span id="heroMagicBonus"></span></span>
-        </div>
-      </div>
-
-      <!-- ミナ（加入後に表示） -->
-      <div class="member-card" id="minaCard" hidden>
-        <div class="member-top">
-          <div class="member-avatar" id="minaAvatar"></div>
-          <div class="member-meta">
-            <div class="member-name-row">
-              <strong id="minaName"></strong>
-              <span class="defend-badge" id="minaDefBadge" hidden>🛡️防御</span>
-            </div>
-            <div>Lv.<span id="minaLv"></span>（風の魔導士）</div>
-          </div>
-        </div>
-        <div class="hp-label">HP: <span id="minaHp"></span> / <span id="minaMaxHp"></span></div>
-        <div class="bar-wrap"><div class="bar-fill" id="minaHpBar"></div></div>
-        <div class="member-stats">
-          <span>MP <span id="minaMp"></span>/<span id="minaMaxMp"></span></span>
-          <span>ATK <span id="minaAtk"></span></span>
-          <span>MAG +<span id="minaMagicBonus"></span></span>
-        </div>
-      </div>
-    </div>
+    <div class="party-grid" id="partyGrid"></div>
   </div>
 
-  <!-- マップ枠（20×20ワールドを9×9カメラで表示） -->
+  <!-- マップ枠 -->
   <div class="window" id="mapWindow">
     <div class="map-header">
       <div class="map-title" id="mapTitle"></div>
@@ -652,16 +413,33 @@
       </div>
     </div>
     <div class="map-grid" id="mapGrid"></div>
-
-    <!-- 20×20 全体ミニマップ（トグル表示） -->
     <div class="minimap-panel" id="worldMapPanel" hidden>
       <div class="minimap-title">全体マップ（20×20）</div>
       <div class="minimap-grid" id="minimapGrid"></div>
-      <div class="minimap-legend">□自分 ■緑:やど/泉 ■橙:みせ ■黄:宝箱 ■赤:敵 ■紫:出口</div>
+      <div class="minimap-legend">□自分 ■緑:泉/やど ■橙:店 ■黄:宝 ■赤:敵 ■桃:石碑/遺品 ■紫:出口</div>
     </div>
-
     <div class="map-legend" id="mapLegend"></div>
     <div class="save-status" id="saveStatus"></div>
+  </div>
+
+  <!-- 装備・どうぐ管理画面（B案） -->
+  <div class="window" id="equipWindow" hidden>
+    <div class="panel-title">🎒 そうび ＆ どうぐ</div>
+    <div class="inv-bar" id="fieldInvBar"></div>
+    <div class="tab-row" id="equipMemberTabs"></div>
+    <div id="equipSummary" style="font-size:11px; color:#ddd; margin-bottom:6px; text-align:center;"></div>
+    <div id="equipSlotsArea"></div>
+    <div id="equipPickerArea" hidden>
+      <div id="equipPickerTitle" style="font-size:12px; color:#7dd3fc; font-weight:bold; margin-bottom:4px;"></div>
+      <div class="equip-list" id="equipPickerList"></div>
+      <button id="closePickerBtn" class="back-btn" type="button">◀ スロットへもどる</button>
+    </div>
+  </div>
+
+  <!-- ファストトラベル画面 -->
+  <div class="window" id="warpWindow" hidden>
+    <div class="panel-title">🪶 きかんの羽（ファストトラベル）</div>
+    <div id="warpList"></div>
   </div>
 
   <!-- 敵表示枠 -->
@@ -669,21 +447,20 @@
     <div class="battle-meta-row">
       <div class="stage-info" id="stageInfo"></div>
       <div class="weak-badge" id="weakBadge" hidden></div>
+      <div class="debuff-badge" id="enemyDebuffBadge" hidden></div>
     </div>
     <div class="enemy-icon" id="enemyIcon"></div>
     <div><strong id="enemyName"></strong> HP: <span id="enemyHp"></span> / <span id="enemyMaxHp"></span></div>
-    <div class="bar-wrap enemy-bar">
-      <div class="bar-fill" id="enemyHpBar"></div>
-    </div>
+    <div class="bar-wrap enemy-bar"><div class="bar-fill" id="enemyHpBar"></div></div>
   </div>
 
   <!-- ショップ枠 -->
   <div class="window" id="shopWindow" hidden>
-    <div class="shop-title">🪙 たびの しょうにんの みせ</div>
+    <div class="panel-title" id="shopTitle">🪙 たびの しょうにんの みせ</div>
     <div id="shopItems"></div>
   </div>
 
-  <!-- 会話枠（イベント・NPC） -->
+  <!-- 会話枠 -->
   <div class="window" id="dialogueWindow" hidden>
     <div class="dialogue-box">
       <div class="portrait-box" id="dialoguePortrait"></div>
@@ -695,652 +472,319 @@
     </div>
   </div>
 
-  <!-- メッセージ枠 -->
+  <!-- ログ枠 -->
   <div class="window log" id="log"></div>
 
   <!-- コマンド枠 -->
   <div class="window">
-    <!-- 探索用十字キー -->
     <div class="dpad" id="dpad">
       <div></div>
-      <button id="upBtn" aria-label="うえ">↑</button>
+      <button id="upBtn" type="button">↑</button>
       <div></div>
-      <button id="leftBtn" aria-label="ひだり">←</button>
-      <button id="downBtn" aria-label="した">↓</button>
-      <button id="rightBtn" aria-label="みぎ">→</button>
+      <button id="leftBtn" type="button">←</button>
+      <button id="downBtn" type="button">↓</button>
+      <button id="rightBtn" type="button">→</button>
     </div>
 
-    <!-- セーブ操作（マップ画面のみ） -->
+    <div class="util-row" id="mapUtilRow">
+      <button id="openEquipBtn" type="button">🎒 そうび</button>
+      <button id="openWarpBtn" type="button">🪶 いどう</button>
+    </div>
+
     <div class="save-row" id="saveRow">
-      <button id="saveBtn">💾 セーブ</button>
-      <button id="deleteSaveBtn">🗑 データをけす</button>
+      <button id="saveBtn" type="button">💾 セーブ</button>
+      <button id="deleteSaveBtn" type="button">🗑 データ削除</button>
     </div>
 
-    <!-- 会話送りボタン -->
-    <button id="nextDialogueBtn" class="accent-btn" hidden>▶ つぎへ</button>
-
-    <!-- 戦闘用ターン表示 -->
+    <button id="nextDialogueBtn" class="accent-btn" type="button" hidden>▶ つぎへ</button>
     <div class="turn-indicator" id="turnIndicator" hidden></div>
 
-    <!-- 戦闘メインコマンド -->
     <div id="battleMainMenu" hidden>
       <div class="cmd-grid">
-        <button id="attackBtn">⚔️ たたかう</button>
-        <button id="defendBtn">🛡️ ぼうぎょ</button>
-        <button id="magicMenuBtn">✨ まほう</button>
-        <button id="itemMenuBtn">🎒 どうぐ</button>
+        <button id="attackBtn" type="button">⚔️ たたかう</button>
+        <button id="defendBtn" type="button">🛡️ ぼうぎょ</button>
+        <button id="magicMenuBtn" type="button">✨ まほう</button>
+        <button id="itemMenuBtn" type="button">🎒 どうぐ</button>
       </div>
-      <button id="escapeBtn" class="escape-btn" hidden>🏃 にげる</button>
+      <button id="escapeBtn" class="escape-btn" type="button" hidden>🏃 にげる</button>
     </div>
 
-    <!-- まほうサブメニュー -->
-    <div id="magicSubmenu" class="submenu" hidden>
+    <div id="magicSubmenu" hidden>
       <div class="magic-list" id="magicList"></div>
-      <button id="magicBackBtn" class="back-btn">◀ もどる</button>
+      <button id="magicBackBtn" class="back-btn" type="button">◀ もどる</button>
     </div>
 
-    <!-- どうぐサブメニュー -->
-    <div id="itemSubmenu" class="submenu" hidden>
+    <div id="itemSubmenu" hidden>
       <div class="cmd-grid">
-        <button id="potionBtn"></button>
-        <button id="etherBtn"></button>
+        <button id="potionBtn" type="button"></button>
+        <button id="etherBtn" type="button"></button>
+        <button id="antidoteBtn" type="button" style="grid-column: 1 / -1;"></button>
       </div>
-      <button id="itemBackBtn" class="back-btn">◀ もどる</button>
+      <button id="itemBackBtn" class="back-btn" type="button">◀ もどる</button>
     </div>
 
-    <!-- 共通切り替えボタン -->
-    <button id="toMapBtn" class="accent-btn" hidden>▶ マップへ もどる</button>
-    <button id="continueBtn" class="accent-btn" hidden>▶ セーブから つづける</button>
-    <button id="retryBtn" hidden>▶ さいしょから</button>
+    <button id="toMapBtn" class="accent-btn" type="button" hidden>▶ マップへ もどる</button>
+    <button id="continueBtn" class="accent-btn" type="button" hidden>▶ セーブから つづける</button>
+    <button id="retryBtn" type="button" hidden>▶ さいしょから</button>
   </div>
 
+  <script src="data.js"></script>
   <script>
-    // 1. 定数・マスターデータ
-    const SAVE_KEY = "miniRpgSave_v4";
-    const SAVE_VERSION = 4;
-    const MUTE_KEY = "miniRpgMute_v1";
-    const ENC_KEY = "miniRpgEncounter_v1";
-    const VIEW_SIZE = 9; // 画面に表示する切り出しサイズ（9×9）
-
-    const ELEMENT_META = {
-      fire: "🔥",
-      ice: "❄️",
-      thunder: "⚡",
-      wind: "🍃",
-      heal: "💚",
-    };
-
-    const ELEMENT_LABELS = {
-      fire: "炎",
-      ice: "氷",
-      thunder: "雷",
-      wind: "風",
-    };
-
-    // 画像ファイル定義（images/ フォルダに同名PNGを置くと自動で絵文字から差し替え）
-    const IMAGES = {
-      hero: "images/hero.png",
-      mina: "images/mina.png",
-      elder: "images/elder.png",
-      guard: "images/guard.png",
-      slime: "images/slime.png",
-      ghost: "images/ghost.png",
-      wolf: "images/wolf.png",
-      skeleton: "images/skeleton.png",
-      dragon: "images/dragon.png",
-      gargoyle: "images/gargoyle.png",
-      darkknight: "images/darkknight.png",
-      demonlord: "images/demonlord.png",
-      // ランダムエンカウント用（新規）
-      goblin: "images/goblin.png",
-      lizard: "images/lizard.png",
-      shadow: "images/shadow.png",
-      bloodghost: "images/bloodghost.png",
-      armorknight: "images/armorknight.png",
-      demonmage: "images/demonmage.png",
-    };
-
-    const loadedImages = new Set();
-    const missingImages = new Set();
-
-    // キャラ別・レベル習得式の魔法リスト
-    const SPELLS = {
-      hero: [
-        { id: "fire", name: "ファイア", element: "fire", cost: 4, base: 12, lvScale: 4, unlockLv: 1, desc: "炎の単体魔法" },
-        { id: "blizzard", name: "ブリザド", element: "ice", cost: 6, base: 18, lvScale: 5, unlockLv: 2, desc: "氷の単体魔法" },
-        { id: "thunder", name: "サンダー", element: "thunder", cost: 8, base: 26, lvScale: 6, unlockLv: 4, desc: "雷の強単体魔法" },
-        { id: "heal", name: "ヒール", element: "heal", cost: 3, base: 12, lvScale: 4, unlockLv: 1, desc: "HPを回復" },
-      ],
-      mina: [
-        { id: "wind", name: "ウインド", element: "wind", cost: 4, base: 14, lvScale: 4, unlockLv: 1, desc: "風の単体魔法" },
-        { id: "iceneedle", name: "アイスニードル", element: "ice", cost: 6, base: 20, lvScale: 5, unlockLv: 2, desc: "氷の鋭い刃" },
-        { id: "tempest", name: "テンペスト", element: "wind", cost: 9, base: 30, lvScale: 6, unlockLv: 4, desc: "暴風の強魔法" },
-        { id: "cure", name: "キュア", element: "heal", cost: 3, base: 14, lvScale: 4, unlockLv: 1, desc: "HPを大きく回復" },
-      ],
-    };
-
-    // マップ定義（20×20）
-    const MAPS = {
-      field: {
-        name: "🌿 第1章：はじまりの そうげん",
-        legend: "🏠やど 🪙みせ 👴村長 🛡️門番 🏰しろへ",
-        floorClass: "tile-grass",
-        isCastle: false,
-        startPos: { x: 4, y: 2 },
-        template: [
-          //01234567890123456789
-          "MMMMMMMMMMMMMMMMMMMM", // y=0
-          "M.H.P.S.WM......M>MM", // y=1
-          "M.E.P.N.WM..MM..M4MM", // y=2
-          "M..PP...WM..MMC..PMM", // y=3
-          "M...P...WM..MM...P.M", // y=4
-          "M...P.0.WM.......P.M", // y=5
-          "M.C.P...WM..MMM..P.M", // y=6
-          "M...PPP.WM..M3...P.M", // y=7
-          "M.MM..P.WM..M.MM.P.M", // y=8
-          "M.MM..P.WM..M.MC.P.M", // y=9
-          "M...PPPPGP..PPPPPP.M", // y=10
-          "M.1.P...WM..P....P.M", // y=11
-          "M...P...WM..P.MM...M", // y=12
-          "M.M.P..MWM..P.MM.C.M", // y=13
-          "M.M.P..MWM..P......M", // y=14
-          "M.C.P..MWM..PPP.2..M", // y=15
-          "M...P..MWM..M...MM.M", // y=16
-          "M...PPP.WM..M..C...M", // y=17
-          "M.......WM.........M", // y=18
-          "MMMMMMMMMMMMMMMMMMMM", // y=19
-        ],
-      },
-      castle: {
-        name: "🏰 終章：まおうの しろ",
-        legend: "🚪そうげんへ ⛲いずみ 🎁たから 👿まおう",
-        floorClass: "tile-floor",
-        isCastle: true,
-        startPos: { x: 9, y: 18 },
-        template: [
-          //01234567890123456789
-          "BBBBBBBBBBBBBBBBBBBB", // y=0
-          "BLLLLLLLLBLLLLLLLLLB", // y=1
-          "BLLLLLL..7..LLLLLLLB", // y=2
-          "BLLLLLL..D..LLLLLLLB", // y=3
-          "BBBBBBBBB6BBBBBBBBBB", // y=4
-          "B.C..B...D...B..C..B", // y=5
-          "B.BB.B.B.D.B.B.BB..B", // y=6
-          "B....B.B.D.B.B.....B", // y=7
-          "B.LL...B.D.B...LL..B", // y=8
-          "B.LL.B...D...B.LL..B", // y=9
-          "BBBB.BBB.D.BBB.BBBBB", // y=10
-          "BC...B...5...B....CB", // y=11
-          "B.BB.B.B.D.B.B.BB..B", // y=12
-          "B.F..B.B.D.B.B.....B", // y=13
-          "B.BB.B...D...B.BB..B", // y=14
-          "B....LL..D..LL.....B", // y=15
-          "B.BBBBBBBDBBBBBBBB.B", // y=16
-          "B........D.........B", // y=17
-          "BBBBBBBB<DBBBBBBBBBB", // y=18
-          "BBBBBBBBBBBBBBBBBBBB", // y=19
-        ],
-      },
-    };
-
-    const PORTALS = {
-      "field:17,1": {
-        toMap: "castle",
-        x: 9,
-        y: 18,
-        message: "まおうの しろに たどりついた！\nつめたい風が ながれてくる……",
-      },
-      "castle:8,18": {
-        toMap: "field",
-        x: 17,
-        y: 3,
-        message: "はじまりの そうげんへ もどった。",
-      },
-    };
-
-    const CHEST_REWARDS = {
-      "field:2,6": { gold: 40, potions: 1, ethers: 0, text: "40 G と やくそう 1こ" },
-      "field:2,15": { gold: 60, potions: 0, ethers: 1, text: "60 G と せいすい 1こ" },
-      "field:14,3": { gold: 100, potions: 1, ethers: 1, text: "100 G と やくそう・せいすい 各1こ" },
-      "field:15,9": { gold: 80, potions: 2, ethers: 0, text: "80 G と やくそう 2こ" },
-      "field:17,13": { gold: 90, potions: 0, ethers: 1, text: "90 G と せいすい 1こ" },
-      "field:15,17": { gold: 120, potions: 1, ethers: 1, text: "120 G と やくそう・せいすい 各1こ" },
-      "castle:1,11": { gold: 140, potions: 2, ethers: 0, text: "140 G と やくそう 2こ" },
-      "castle:18,11": { gold: 150, potions: 0, ethers: 2, text: "150 G と せいすい 2こ" },
-      "castle:2,5": { gold: 180, potions: 2, ethers: 1, text: "180 G と やくそう 2こ・せいすい 1こ" },
-      "castle:16,5": { gold: 200, potions: 1, ethers: 2, text: "200 G と やくそう 1こ・せいすい 2こ" },
-    };
-
-    const INITIAL_HERO = {
-      name: "ゆうしゃ",
-      lv: 1,
-      exp: 0,
-      nextExp: 10,
-      hp: 30,
-      maxHp: 30,
-      mp: 12,
-      maxMp: 12,
-      atk: 8,
-      magicBonus: 0,
-      gold: 0,
-      potions: 1,
-      ethers: 0,
-    };
-
-    const INITIAL_MINA = {
-      name: "ミナ",
-      lv: 1,
-      hp: 26,
-      maxHp: 26,
-      mp: 18,
-      maxMp: 18,
-      atk: 5,
-      magicBonus: 2,
-    };
-
-    const INITIAL_FLAGS = {
-      talkedElder: false,
-      joinedMina: false,
-      bridgeOpened: false,
-      gotSealWind: false,
-    };
-
-    // 固定シンボル（マップの数字0〜7と対応）
-    const enemies = [
-      {
-        name: "スライム", icon: "💧", image: IMAGES.slime, hp: 20, maxHp: 20, atk: 5, exp: 10, gold: 30,
-        weak: "fire", special: null,
-      },
-      {
-        name: "ゴースト", icon: "👻", image: IMAGES.ghost, hp: 38, maxHp: 38, atk: 10, exp: 20, gold: 55,
-        weak: "fire", special: { name: "きゅうけつ", type: "drain", rate: 0.40 },
-      },
-      {
-        name: "ウルフ", icon: "🐺", image: IMAGES.wolf, hp: 52, maxHp: 52, atk: 12, exp: 30, gold: 70,
-        weak: "fire", special: { name: "2れんぞくこうげき", type: "double", rate: 0.35 },
-      },
-      {
-        name: "スケルトン", icon: "💀", image: IMAGES.skeleton, hp: 72, maxHp: 72, atk: 20, exp: 40, gold: 90,
-        weak: "thunder", special: { name: "つうこんのいちげき", type: "heavy", rate: 0.3, power: 1.5 },
-      },
-      {
-        name: "ドラゴン", icon: "🐉", image: IMAGES.dragon, hp: 115, maxHp: 115, atk: 19, exp: 55, gold: 130,
-        weak: "ice", special: { name: "かえんほうしゃ", type: "heavy", rate: 0.35, power: 1.45 },
-      },
-      {
-        name: "ガーゴイル", icon: "🦇", image: IMAGES.gargoyle, hp: 135, maxHp: 135, atk: 22, exp: 60, gold: 120,
-        weak: "thunder", special: { name: "いわくだき", type: "heavy", rate: 0.35, power: 1.4 },
-      },
-      {
-        name: "ダークナイト", icon: "⚔️", image: IMAGES.darkknight, hp: 165, maxHp: 165, atk: 26, exp: 75, gold: 160,
-        weak: "wind", special: { name: "あんこくぎり", type: "double", rate: 0.35 },
-      },
-      {
-        name: "まおう", icon: "👿", image: IMAGES.demonlord, hp: 250, maxHp: 250, atk: 29, exp: 120, gold: 300,
-        isBoss: true, weak: null,
-        special: { name: "ダークフレア", type: "heavy", rate: 0.35, power: 1.45 },
-      },
-    ];
-
-    // ランダムエンカウント専用モンスター
-    const RANDOM_ENEMIES = {
-      goblin: {
-        name: "ゴブリン", icon: "👺", image: IMAGES.goblin, hp: 28, maxHp: 28, atk: 7, exp: 14, gold: 35,
-        weak: "fire", special: { name: "とっしん", type: "heavy", rate: 0.25, power: 1.3 },
-      },
-      lizard: {
-        name: "リザードマン", icon: "🦎", image: IMAGES.lizard, hp: 64, maxHp: 64, atk: 15, exp: 34, gold: 80,
-        weak: "ice", special: { name: "しっぽうち", type: "heavy", rate: 0.30, power: 1.35 },
-      },
-      shadow: {
-        name: "シャドウ", icon: "👤", image: IMAGES.shadow, hp: 82, maxHp: 82, atk: 18, exp: 42, gold: 100,
-        weak: "thunder", special: { name: "かげのつめ", type: "double", rate: 0.35 },
-      },
-      bloodghost: {
-        name: "ブラッドゴースト", icon: "👻", image: IMAGES.bloodghost, hp: 125, maxHp: 125, atk: 23, exp: 65, gold: 130,
-        weak: "fire", special: { name: "しんくのきゅうけつ", type: "drain", rate: 0.40 },
-      },
-      armorknight: {
-        name: "じゅうそうきし", icon: "🪖", image: IMAGES.armorknight, hp: 155, maxHp: 155, atk: 25, exp: 78, gold: 155,
-        weak: "thunder", special: { name: "シールドバッシュ", type: "heavy", rate: 0.35, power: 1.45 },
-      },
-      demonmage: {
-        name: "まどうし", icon: "🧙‍♂️", image: IMAGES.demonmage, hp: 140, maxHp: 140, atk: 24, exp: 82, gold: 165,
-        weak: "wind", special: { name: "やみのいかずち", type: "heavy", rate: 0.40, power: 1.5 },
-      },
-    };
-
-    // エリア別ランダムエンカウント表（20×20座標対応）
-    function pickRandomEnemyTemplate(mapId, x, y) {
-      // 村の安全地帯（やど・みせ・村長・ミナ周辺）では出現しない
-      if (mapId === "field" && x <= 7 && y <= 3) return null;
-
-      let pool = [];
-      if (mapId === "field" && x <= 8) {
-        pool = [enemies[0], RANDOM_ENEMIES.goblin, enemies[1]];
-      } else if (mapId === "field") {
-        pool = [enemies[2], RANDOM_ENEMIES.lizard, enemies[3], RANDOM_ENEMIES.shadow];
-      } else if (mapId === "castle") {
-        pool = [RANDOM_ENEMIES.bloodghost, enemies[5], RANDOM_ENEMIES.armorknight, RANDOM_ENEMIES.demonmage];
-      }
-
-      if (pool.length === 0) return null;
-      return pool[Math.floor(Math.random() * pool.length)];
+    if (typeof MAPS === "undefined") {
+      document.getElementById("log").textContent = "エラー：data.js が読み込まれていません。index.html と同じフォルダに data.js を置いてください。";
+      throw new Error("data.js missing");
     }
 
-    const SHOP_ITEMS = [
-      { id: "potion", name: "やくそう", price: 15, desc: "HPを 25 かいふくする（どうぐ）", oneTime: false },
-      { id: "ether", name: "せいすい", price: 20, desc: "MPを 10 かいふくする（どうぐ）", oneTime: false },
-      { id: "sword", name: "はがねのつるぎ", price: 30, desc: "ゆうしゃ ATK +5（えいきゅう・1こ かぎり）", oneTime: true },
-      { id: "ring", name: "まりょくのゆびわ", price: 40, desc: "ぜんいん まほう・かいふく +6（えいきゅう・1こ かぎり）", oneTime: true },
-      { id: "bracelet", name: "いのちのうでわ", price: 60, desc: "ゆうしゃ さいだいHP +25 ＆ ぜんかいふく（えいきゅう・1こ かぎり）", oneTime: true },
-      { id: "minaStaff", name: "かぜのつえ", price: 70, desc: "ミナ まほう +6・さいだいMP +8（えいきゅう・1こ かぎり）", oneTime: true, requiresMina: true },
-      { id: "heroSword", name: "ゆうしゃのけん", price: 80, desc: "ゆうしゃ ATK +10（えいきゅう・1こ かぎり）", oneTime: true },
-      { id: "robe", name: "せいじゃのローブ", price: 120, desc: "ぜんいん HP+35・MP+12 ＆ ぜんかいふく（えいきゅう・1こ かぎり）", oneTime: true },
-      { id: "excalibur", name: "エクスカリバー", price: 150, desc: "ゆうしゃ ATK +15（えいきゅう・1こ かぎり）", oneTime: true },
-    ];
-
-    // 2. プレイ中の状態
-    let hero = { ...INITIAL_HERO };
-    let mina = { ...INITIAL_MINA };
-    let flags = { ...INITIAL_FLAGS };
+    // ===== 状態管理 =====
+    let members = {};
+    let inventory = {};
+    let ownedEquip = {};
+    let flags = {};
+    let visitedWarps = [];
+    let boughtShopIds = [];
+    let maps = {};
     let currentMapId = "field";
     let heroPos = { ...MAPS.field.startPos };
-    let maps = {};
-    let boughtIds = [];
     let battlesWon = 0;
     let lastSavedAt = null;
-    let currentEnemyIndex = 0;
+    let showWorldMap = false;
+
+    // 戦闘・画面遷移状態
+    let phase = "map"; // map|dialogue|player|enemy|win|shop|equip|warp|gameover|clear
+    let battleMenuMode = "main";
+    let activeActor = "hero";
+    let defendState = { hero: false, mina: false, gail: false };
+    let ironwallActor = null;
+    let currentEnemyKey = null;
     let currentEnemyPos = null;
     let isRandomBattle = false;
     let stepsSinceBattle = 0;
-    let showWorldMap = false;
-    let enemy = { ...enemies[0], usedRegen: false };
-    // phase: "map" | "dialogue" | "player" | "enemy" | "win" | "shop" | "gameover" | "clear"
-    let phase = "map";
-    let activeActor = "hero"; // "hero" | "mina"
-    let battleMenuMode = "main"; // "main" | "magic" | "item"
-    let heroDefending = false;
-    let minaDefending = false;
-    let pendingPostBattle = null; // null | "dragon" | "clear"
+    let enemy = null;
+    let pendingPostBattle = null;
     let message = "";
 
-    // 会話キュー管理
+    // 装備画面UI状態
+    let equipSelectedMember = "hero";
+    let equipPickingSlot = null;
+
+    // 会話キュー
     let dialogueLines = [];
     let dialogueIndex = 0;
     let dialogueCallback = null;
     let dialogueBgMode = "map";
 
-    // 3. HTML要素の取得
-    const heroGoldEl = document.getElementById("heroGold");
-    const sealBadgeEl = document.getElementById("sealBadge");
-    const encToggleBtn = document.getElementById("encToggleBtn");
-    const muteBtn = document.getElementById("muteBtn");
-    const partyGridEl = document.getElementById("partyGrid");
-    const heroCardEl = document.getElementById("heroCard");
-    const heroAvatarEl = document.getElementById("heroAvatar");
-    const heroNameEl = document.getElementById("heroName");
-    const heroDefBadgeEl = document.getElementById("heroDefBadge");
-    const heroLvEl = document.getElementById("heroLv");
-    const heroExpEl = document.getElementById("heroExp");
-    const heroNextExpEl = document.getElementById("heroNextExp");
-    const heroHpEl = document.getElementById("heroHp");
-    const heroMaxHpEl = document.getElementById("heroMaxHp");
-    const heroHpBarEl = document.getElementById("heroHpBar");
-    const heroMpEl = document.getElementById("heroMp");
-    const heroMaxMpEl = document.getElementById("heroMaxMp");
-    const heroAtkEl = document.getElementById("heroAtk");
-    const heroMagicBonusEl = document.getElementById("heroMagicBonus");
-    const minaCardEl = document.getElementById("minaCard");
-    const minaAvatarEl = document.getElementById("minaAvatar");
-    const minaNameEl = document.getElementById("minaName");
-    const minaDefBadgeEl = document.getElementById("minaDefBadge");
-    const minaLvEl = document.getElementById("minaLv");
-    const minaHpEl = document.getElementById("minaHp");
-    const minaMaxHpEl = document.getElementById("minaMaxHp");
-    const minaHpBarEl = document.getElementById("minaHpBar");
-    const minaMpEl = document.getElementById("minaMp");
-    const minaMaxMpEl = document.getElementById("minaMaxMp");
-    const minaAtkEl = document.getElementById("minaAtk");
-    const minaMagicBonusEl = document.getElementById("minaMagicBonus");
-    const mapWindowEl = document.getElementById("mapWindow");
-    const mapTitleEl = document.getElementById("mapTitle");
-    const coordTextEl = document.getElementById("coordText");
-    const worldMapBtn = document.getElementById("worldMapBtn");
-    const mapGridEl = document.getElementById("mapGrid");
-    const worldMapPanelEl = document.getElementById("worldMapPanel");
-    const minimapGridEl = document.getElementById("minimapGrid");
-    const mapLegendEl = document.getElementById("mapLegend");
-    const saveStatusEl = document.getElementById("saveStatus");
-    const enemyWindowEl = document.getElementById("enemyWindow");
-    const stageInfoEl = document.getElementById("stageInfo");
-    const weakBadgeEl = document.getElementById("weakBadge");
-    const enemyIconEl = document.getElementById("enemyIcon");
-    const enemyNameEl = document.getElementById("enemyName");
-    const enemyHpEl = document.getElementById("enemyHp");
-    const enemyMaxHpEl = document.getElementById("enemyMaxHp");
-    const enemyHpBarEl = document.getElementById("enemyHpBar");
-    const shopWindowEl = document.getElementById("shopWindow");
-    const shopItemsEl = document.getElementById("shopItems");
-    const dialogueWindowEl = document.getElementById("dialogueWindow");
-    const dialoguePortraitEl = document.getElementById("dialoguePortrait");
-    const dialogueSpeakerEl = document.getElementById("dialogueSpeaker");
-    const dialogueTextEl = document.getElementById("dialogueText");
-    const dialogueStepEl = document.getElementById("dialogueStep");
-    const logEl = document.getElementById("log");
-    const dpadEl = document.getElementById("dpad");
-    const upBtn = document.getElementById("upBtn");
-    const leftBtn = document.getElementById("leftBtn");
-    const downBtn = document.getElementById("downBtn");
-    const rightBtn = document.getElementById("rightBtn");
-    const saveRowEl = document.getElementById("saveRow");
-    const saveBtn = document.getElementById("saveBtn");
-    const deleteSaveBtn = document.getElementById("deleteSaveBtn");
-    const nextDialogueBtn = document.getElementById("nextDialogueBtn");
-    const turnIndicatorEl = document.getElementById("turnIndicator");
-    const battleMainMenuEl = document.getElementById("battleMainMenu");
-    const attackBtn = document.getElementById("attackBtn");
-    const defendBtn = document.getElementById("defendBtn");
-    const magicMenuBtn = document.getElementById("magicMenuBtn");
-    const itemMenuBtn = document.getElementById("itemMenuBtn");
-    const escapeBtn = document.getElementById("escapeBtn");
-    const magicSubmenuEl = document.getElementById("magicSubmenu");
-    const magicListEl = document.getElementById("magicList");
-    const magicBackBtn = document.getElementById("magicBackBtn");
-    const itemSubmenuEl = document.getElementById("itemSubmenu");
-    const potionBtn = document.getElementById("potionBtn");
-    const etherBtn = document.getElementById("etherBtn");
-    const itemBackBtn = document.getElementById("itemBackBtn");
-    const toMapBtn = document.getElementById("toMapBtn");
-    const continueBtn = document.getElementById("continueBtn");
-    const retryBtn = document.getElementById("retryBtn");
+    // 画像キャッシュ
+    const loadedImages = new Set();
+    const missingImages = new Set();
 
-    // 4. 画像表示ヘルパー
-    function setVisual(containerEl, src, fallback, altText = "") {
-      const key = `${src || ""}|${fallback}`;
-      if (containerEl.dataset.visualKey === key) return;
-      containerEl.dataset.visualKey = key;
-      containerEl.innerHTML = "";
+    // DOM取得
+    const $ = (id) => document.getElementById(id);
+    const partyGridEl = $("partyGrid");
+    const mapWindowEl = $("mapWindow");
+    const mapGridEl = $("mapGrid");
+    const minimapGridEl = $("minimapGrid");
+    const equipWindowEl = $("equipWindow");
+    const warpWindowEl = $("warpWindow");
+    const enemyWindowEl = $("enemyWindow");
+    const shopWindowEl = $("shopWindow");
+    const dialogueWindowEl = $("dialogueWindow");
+    const logEl = $("log");
 
-      if (src && loadedImages.has(src)) {
-        const img = document.createElement("img");
-        img.src = src;
-        img.alt = altText;
-        containerEl.appendChild(img);
-        return;
-      }
-
-      const span = document.createElement("span");
-      span.textContent = fallback;
-      containerEl.appendChild(span);
-
-      if (src && !missingImages.has(src)) {
-        const img = document.createElement("img");
-        img.src = src;
-        img.alt = altText;
-        img.style.display = "none";
-        img.addEventListener("load", () => {
-          loadedImages.add(src);
-          span.style.display = "none";
-          img.style.display = "block";
-        });
-        img.addEventListener("error", () => {
-          missingImages.add(src);
-          img.remove();
-        });
-        containerEl.appendChild(img);
-      }
-    }
-
-    // 5. 効果音・設定（ミュート＆エンカウントON/OFF）
+    // ===== 音・設定 =====
     let audioCtx = null;
     let isMuted = false;
     let encounterEnabled = true;
     try {
       isMuted = localStorage.getItem(MUTE_KEY) === "true";
       encounterEnabled = localStorage.getItem(ENC_KEY) !== "false";
-    } catch (e) {
-      isMuted = false;
-      encounterEnabled = true;
-    }
+    } catch (e) {}
 
-    function getAudioCtx() {
-      if (isMuted) return null;
+    function playTone(freq, dur = 0.08, type = "square", vol = 0.08, delay = 0, slideTo = null) {
+      if (isMuted) return;
       if (!audioCtx) {
         const Ctx = window.AudioContext || window.webkitAudioContext;
         if (Ctx) audioCtx = new Ctx();
       }
-      if (audioCtx && audioCtx.state === "suspended") {
-        audioCtx.resume();
-      }
-      return audioCtx;
-    }
-
-    function playTone(freq, duration = 0.08, type = "square", volume = 0.08, delay = 0, slideTo = null) {
-      const ctx = getAudioCtx();
-      if (!ctx) return;
-
-      const start = ctx.currentTime + delay;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-
+      if (!audioCtx) return;
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const s = audioCtx.currentTime + delay;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
       osc.type = type;
-      osc.frequency.setValueAtTime(freq, start);
-      if (slideTo) {
-        osc.frequency.exponentialRampToValueAtTime(slideTo, start + duration);
-      }
-
-      gain.gain.setValueAtTime(volume, start);
-      gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
-
+      osc.frequency.setValueAtTime(freq, s);
+      if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, s + dur);
+      gain.gain.setValueAtTime(vol, s);
+      gain.gain.exponentialRampToValueAtTime(0.001, s + dur);
       osc.connect(gain);
-      gain.connect(ctx.destination);
-
-      osc.start(start);
-      osc.stop(start + duration);
+      gain.connect(audioCtx.destination);
+      osc.start(s);
+      osc.stop(s + dur);
     }
 
     function playSe(name) {
       if (isMuted) return;
+      if (name === "step") playTone(180, 0.04, "triangle", 0.05, 0, 130);
+      else if (name === "bump") playTone(110, 0.07, "sawtooth", 0.07, 0, 75);
+      else if (name === "talk") playTone(440, 0.04, "square", 0.05, 0, 520);
+      else if (name === "warp") { playTone(330, 0.1, "sine", 0.08, 0, 660); playTone(495, 0.14, "sine", 0.08, 0.08, 880); }
+      else if (name === "encounter") { playTone(220, 0.07, "square", 0.08, 0); playTone(277, 0.07, "square", 0.08, 0.07); playTone(330, 0.14, "square", 0.09, 0.14); }
+      else if (name === "attack") playTone(520, 0.09, "square", 0.09, 0, 160);
+      else if (name === "crit") { playTone(660, 0.08, "square", 0.1, 0, 220); playTone(880, 0.14, "square", 0.11, 0.08, 280); }
+      else if (name === "weak") { playTone(587, 0.07, "square", 0.09, 0); playTone(880, 0.09, "square", 0.1, 0.06); playTone(1175, 0.15, "square", 0.1, 0.12); }
+      else if (name === "guard") { playTone(260, 0.06, "triangle", 0.09, 0, 390); playTone(520, 0.09, "triangle", 0.08, 0.04, 440); }
+      else if (name === "escape") playTone(320, 0.14, "triangle", 0.08, 0, 540);
+      else if (name === "magic") { playTone(400, 0.16, "sawtooth", 0.07, 0, 820); playTone(600, 0.18, "triangle", 0.07, 0.08, 240); }
+      else if (name === "heal") { playTone(523, 0.08, "sine", 0.08, 0); playTone(659, 0.08, "sine", 0.08, 0.07); playTone(784, 0.14, "sine", 0.08, 0.14); }
+      else if (name === "damage") playTone(160, 0.14, "sawtooth", 0.1, 0, 70);
+      else if (name === "poison") playTone(140, 0.18, "sawtooth", 0.08, 0, 95);
+      else if (name === "special") { playTone(240, 0.12, "sawtooth", 0.1, 0, 120); playTone(185, 0.16, "sawtooth", 0.11, 0.1, 65); }
+      else if (name === "chest") { playTone(587, 0.07, "square", 0.08, 0); playTone(880, 0.16, "square", 0.09, 0.07); }
+      else if (name === "save") { playTone(659, 0.07, "sine", 0.08, 0); playTone(988, 0.14, "sine", 0.08, 0.07); }
+      else if (name === "win") { playTone(523, 0.08, "square", 0.08, 0); playTone(659, 0.08, "square", 0.08, 0.08); playTone(784, 0.18, "square", 0.09, 0.16); }
+      else if (name === "levelup") { playTone(523, 0.08, "square", 0.09, 0); playTone(659, 0.08, "square", 0.09, 0.08); playTone(784, 0.08, "square", 0.09, 0.16); playTone(1047, 0.24, "square", 0.1, 0.24); }
+      else if (name === "clear") { playTone(523, 0.1, "square", 0.09, 0); playTone(659, 0.1, "square", 0.09, 0.1); playTone(784, 0.1, "square", 0.09, 0.2); playTone(1047, 0.34, "square", 0.11, 0.32); }
+      else if (name === "gameover") { playTone(330, 0.16, "triangle", 0.1, 0); playTone(262, 0.16, "triangle", 0.1, 0.18); playTone(196, 0.36, "triangle", 0.11, 0.36); }
+    }
 
-      if (name === "step") {
-        playTone(180, 0.04, "triangle", 0.06, 0, 130);
-      } else if (name === "bump") {
-        playTone(110, 0.07, "sawtooth", 0.07, 0, 75);
-      } else if (name === "talk") {
-        playTone(440, 0.04, "square", 0.05, 0, 520);
-      } else if (name === "warp") {
-        playTone(330, 0.12, "sine", 0.09, 0, 660);
-        playTone(440, 0.14, "sine", 0.09, 0.1, 880);
-      } else if (name === "encounter") {
-        playTone(220, 0.07, "square", 0.08, 0);
-        playTone(277, 0.07, "square", 0.08, 0.07);
-        playTone(330, 0.14, "square", 0.09, 0.14);
-      } else if (name === "attack") {
-        playTone(520, 0.09, "square", 0.09, 0, 160);
-      } else if (name === "crit") {
-        playTone(660, 0.08, "square", 0.1, 0, 220);
-        playTone(880, 0.14, "square", 0.11, 0.08, 280);
-      } else if (name === "weak") {
-        playTone(587, 0.07, "square", 0.09, 0);
-        playTone(880, 0.09, "square", 0.1, 0.06);
-        playTone(1175, 0.15, "square", 0.1, 0.12);
-      } else if (name === "guard") {
-        playTone(260, 0.06, "triangle", 0.09, 0, 390);
-        playTone(520, 0.09, "triangle", 0.08, 0.04, 440);
-      } else if (name === "escape") {
-        playTone(300, 0.07, "triangle", 0.08, 0, 520);
-        playTone(460, 0.1, "triangle", 0.07, 0.06, 220);
-      } else if (name === "magic") {
-        playTone(400, 0.16, "sawtooth", 0.08, 0, 820);
-        playTone(600, 0.18, "triangle", 0.08, 0.08, 240);
-      } else if (name === "heal") {
-        playTone(523, 0.08, "sine", 0.09, 0);
-        playTone(659, 0.08, "sine", 0.09, 0.07);
-        playTone(784, 0.14, "sine", 0.09, 0.14);
-      } else if (name === "damage") {
-        playTone(160, 0.14, "sawtooth", 0.11, 0, 70);
-      } else if (name === "special") {
-        playTone(240, 0.12, "sawtooth", 0.1, 0, 120);
-        playTone(190, 0.16, "sawtooth", 0.11, 0.1, 65);
-      } else if (name === "chest") {
-        playTone(587, 0.07, "square", 0.08, 0);
-        playTone(880, 0.16, "square", 0.09, 0.07);
-      } else if (name === "save") {
-        playTone(659, 0.07, "sine", 0.08, 0);
-        playTone(988, 0.14, "sine", 0.08, 0.07);
-      } else if (name === "win") {
-        playTone(523, 0.08, "square", 0.08, 0);
-        playTone(659, 0.08, "square", 0.08, 0.08);
-        playTone(784, 0.18, "square", 0.09, 0.16);
-      } else if (name === "levelup") {
-        playTone(523, 0.08, "square", 0.09, 0);
-        playTone(659, 0.08, "square", 0.09, 0.08);
-        playTone(784, 0.08, "square", 0.09, 0.16);
-        playTone(1047, 0.24, "square", 0.1, 0.24);
-      } else if (name === "clear") {
-        playTone(523, 0.1, "square", 0.09, 0);
-        playTone(659, 0.1, "square", 0.09, 0.1);
-        playTone(784, 0.1, "square", 0.09, 0.2);
-        playTone(1047, 0.16, "square", 0.1, 0.3);
-        playTone(784, 0.1, "square", 0.09, 0.48);
-        playTone(1047, 0.32, "square", 0.11, 0.58);
-      } else if (name === "gameover") {
-        playTone(330, 0.16, "triangle", 0.1, 0);
-        playTone(294, 0.16, "triangle", 0.1, 0.17);
-        playTone(262, 0.16, "triangle", 0.1, 0.34);
-        playTone(196, 0.36, "triangle", 0.11, 0.51);
+    // ===== ヘルパー：ビジュアル・パーティ・装備計算 =====
+    function setVisual(el, src, fallback, altText = "") {
+      const key = `${src || ""}|${fallback}`;
+      if (el.dataset.visualKey === key) return;
+      el.dataset.visualKey = key;
+      el.innerHTML = "";
+      if (src && loadedImages.has(src)) {
+        const img = document.createElement("img");
+        img.src = src;
+        img.alt = altText;
+        el.appendChild(img);
+        return;
+      }
+      const span = document.createElement("span");
+      span.textContent = fallback;
+      el.appendChild(span);
+      if (src && !missingImages.has(src)) {
+        const img = document.createElement("img");
+        img.src = src;
+        img.alt = altText;
+        img.style.display = "none";
+        img.onload = () => { loadedImages.add(src); span.style.display = "none"; img.style.display = "block"; };
+        img.onerror = () => { missingImages.add(src); img.remove(); };
+        el.appendChild(img);
       }
     }
 
-    function toggleMute() {
-      isMuted = !isMuted;
-      try {
-        localStorage.setItem(MUTE_KEY, String(isMuted));
-      } catch (e) {
-        // 無視
-      }
-      if (!isMuted) playSe("save");
-      render();
+    function deepClone(obj) {
+      return JSON.parse(JSON.stringify(obj));
     }
 
-    function toggleEncounter() {
-      encounterEnabled = !encounterEnabled;
-      try {
-        localStorage.setItem(ENC_KEY, String(encounterEnabled));
-      } catch (e) {
-        // 無視
-      }
-      playSe("step");
-      if (phase === "map") {
-        message = encounterEnabled
-          ? "ランダムエンカウントを ON にした！（まものが あらわれる）"
-          : "ランダムエンカウントを OFF にした！（あんぜんにいどう）";
-      }
-      render();
+    function isJoined(id) {
+      if (id === "hero") return true;
+      if (id === "mina") return Boolean(flags.joinedMina);
+      if (id === "gail") return Boolean(flags.joinedGail);
+      return false;
     }
 
-    // 6. マップ・セーブ・ロード
+    function getJoinedIds() {
+      return ["hero", "mina", "gail"].filter(isJoined);
+    }
+
+    function getAliveIds() {
+      return getJoinedIds().filter((id) => members[id].hp > 0);
+    }
+
+    function getMemberStats(id, overrideEquip = null) {
+      const m = members[id];
+      const eq = overrideEquip || m.equip;
+      let maxHp = m.baseMaxHp, maxMp = m.baseMaxMp, atk = m.baseAtk, def = m.baseDef, mag = m.baseMagic;
+      let poisonResist = 0;
+      ["weapon", "armor", "accessory"].forEach((slot) => {
+        const item = eq[slot] ? EQUIP_ITEMS[eq[slot]] : null;
+        if (!item) return;
+        maxHp += item.hp || 0;
+        maxMp += item.mp || 0;
+        atk += item.atk || 0;
+        def += item.def || 0;
+        mag += item.mag || 0;
+        if (item.poisonResist) poisonResist = Math.max(poisonResist, item.poisonResist);
+      });
+      return { maxHp, maxMp, atk, def, mag, poisonResist };
+    }
+
+    function clampMemberVitals(id) {
+      const st = getMemberStats(id);
+      members[id].hp = Math.min(members[id].hp, st.maxHp);
+      members[id].mp = Math.min(members[id].mp, st.maxMp);
+    }
+
+    function restorePartyFull() {
+      getJoinedIds().forEach((id) => {
+        const st = getMemberStats(id);
+        members[id].hp = st.maxHp;
+        members[id].mp = st.maxMp;
+        members[id].status = { poison: false, sleepTurns: 0 };
+      });
+    }
+
+    function clearBattleStatuses() {
+      getJoinedIds().forEach((id) => {
+        members[id].status = { poison: false, sleepTurns: 0 };
+      });
+      defendState = { hero: false, mina: false, gail: false };
+      ironwallActor = null;
+    }
+
+    function grantEquip(equipId, count = 1) {
+      ownedEquip[equipId] = (ownedEquip[equipId] || 0) + count;
+    }
+
+    function countEquippedByOthers(equipId, excludeMemberId, excludeSlot) {
+      let count = 0;
+      getJoinedIds().forEach((id) => {
+        ["weapon", "armor", "accessory"].forEach((slot) => {
+          if (id === excludeMemberId && slot === excludeSlot) return;
+          if (members[id].equip[slot] === equipId) count += 1;
+        });
+      });
+      return count;
+    }
+
+    function findEquippedOwner(equipId, excludeMemberId, excludeSlot) {
+      for (const id of getJoinedIds()) {
+        for (const slot of ["weapon", "armor", "accessory"]) {
+          if (id === excludeMemberId && slot === excludeSlot) continue;
+          if (members[id].equip[slot] === equipId) return { id, slot };
+        }
+      }
+      return null;
+    }
+
+    function initMemberOnJoin(id) {
+      const base = deepClone(INITIAL_MEMBERS[id]);
+      const lvUps = Math.max(0, members.hero.lv - 1);
+      base.lv = members.hero.lv;
+      if (id === "mina") {
+        base.baseMaxHp += lvUps * 8;
+        base.baseMaxMp += lvUps * 6;
+        base.baseAtk += lvUps * 2;
+        base.baseDef += lvUps * 1;
+        base.baseMagic += lvUps * 1;
+      } else if (id === "gail") {
+        base.baseMaxHp += lvUps * 13;
+        base.baseMaxMp += lvUps * 3;
+        base.baseAtk += lvUps * 4;
+        base.baseDef += lvUps * 2;
+      }
+      members[id] = base;
+      // 初期装備を所持リストに追加
+      ["weapon", "armor", "accessory"].forEach((slot) => {
+        if (base.equip[slot]) grantEquip(base.equip[slot], 1);
+      });
+      const st = getMemberStats(id);
+      members[id].hp = st.maxHp;
+      members[id].mp = st.maxMp;
+    }
+
+    // ===== セーブ・ロード =====
     function createInitialMaps() {
       const created = {};
       Object.keys(MAPS).forEach((id) => {
@@ -1350,69 +794,41 @@
     }
 
     function formatNow() {
-      const now = new Date();
-      const month = now.getMonth() + 1;
-      const day = now.getDate();
-      const hours = String(now.getHours()).padStart(2, "0");
-      const minutes = String(now.getMinutes()).padStart(2, "0");
-      return `${month}/${day} ${hours}:${minutes}`;
+      const d = new Date();
+      return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
     }
 
     function isValidSaveData(data) {
-      if (!data || typeof data !== "object") return false;
-      if (data.version !== SAVE_VERSION) return false;
-      if (!data.hero || typeof data.hero.hp !== "number" || typeof data.hero.lv !== "number") return false;
-      if (!data.mina || typeof data.mina.hp !== "number") return false;
-      if (!data.flags || typeof data.flags !== "object") return false;
-      if (!MAPS[data.currentMapId]) return false;
-      const targetTemplate = MAPS[data.currentMapId].template;
-      if (
-        !data.heroPos ||
-        !Number.isInteger(data.heroPos.x) ||
-        !Number.isInteger(data.heroPos.y) ||
-        data.heroPos.y < 0 ||
-        data.heroPos.y >= targetTemplate.length ||
-        data.heroPos.x < 0 ||
-        data.heroPos.x >= targetTemplate[0].length
-      ) return false;
-      if (!data.maps || typeof data.maps !== "object") return false;
-      const allMapsValid = Object.keys(MAPS).every((id) => {
-        const tpl = MAPS[id].template;
-        const savedMap = data.maps[id];
-        return (
-          Array.isArray(savedMap) &&
-          savedMap.length === tpl.length &&
-          savedMap.every((row) => Array.isArray(row) && row.length === tpl[0].length)
-        );
+      if (!data || data.version !== SAVE_VERSION) return false;
+      if (!data.members || !data.members.hero || !data.flags || !MAPS[data.currentMapId]) return false;
+      const tpl = MAPS[data.currentMapId].template;
+      if (!data.heroPos || data.heroPos.y < 0 || data.heroPos.y >= tpl.length || data.heroPos.x < 0 || data.heroPos.x >= tpl[0].length) return false;
+      return Object.keys(MAPS).every((id) => {
+        const t = MAPS[id].template;
+        const m = data.maps && data.maps[id];
+        return Array.isArray(m) && m.length === t.length && m.every((r) => Array.isArray(r) && r.length === t[0].length);
       });
-      if (!allMapsValid) return false;
-      if (!Array.isArray(data.boughtIds)) return false;
-      return true;
     }
 
     function saveGame() {
-      const nowText = formatNow();
-      const savedMaps = {};
-      Object.keys(maps).forEach((id) => {
-        savedMaps[id] = maps[id].map((row) => [...row]);
-      });
-
-      const saveData = {
-        version: SAVE_VERSION,
-        savedAt: nowText,
-        currentMapId,
-        hero: { ...hero },
-        mina: { ...mina },
-        flags: { ...flags },
-        heroPos: { ...heroPos },
-        maps: savedMaps,
-        boughtIds: [...boughtIds],
-        battlesWon,
-      };
-
+      const savedAt = formatNow();
       try {
-        localStorage.setItem(SAVE_KEY, JSON.stringify(saveData));
-        lastSavedAt = nowText;
+        localStorage.setItem(SAVE_KEY, JSON.stringify({
+          version: SAVE_VERSION,
+          savedAt,
+          currentMapId,
+          heroPos,
+          maps,
+          members,
+          inventory,
+          ownedEquip,
+          flags,
+          visitedWarps,
+          boughtShopIds,
+          battlesWon,
+          gold: members.hero.gold || 0,
+        }));
+        lastSavedAt = savedAt;
         return true;
       } catch (e) {
         return false;
@@ -1430,101 +846,39 @@
       }
     }
 
-    function clearSaveData() {
-      try {
-        localStorage.removeItem(SAVE_KEY);
-      } catch (e) {
-        // 無視
-      }
-      lastSavedAt = null;
-    }
-
     function applySaveData(data) {
-      hero = { ...INITIAL_HERO, ...data.hero };
-      mina = { ...INITIAL_MINA, ...data.mina };
+      members = deepClone(INITIAL_MEMBERS);
+      ["hero", "mina", "gail"].forEach((id) => {
+        if (data.members[id]) {
+          members[id] = {
+            ...members[id],
+            ...data.members[id],
+            equip: { ...members[id].equip, ...(data.members[id].equip || {}) },
+            status: { poison: false, sleepTurns: 0, ...(data.members[id].status || {}) },
+          };
+        }
+      });
+      if (typeof members.hero.gold !== "number") members.hero.gold = data.gold || 0;
+      inventory = { ...INITIAL_INVENTORY, ...(data.inventory || {}) };
+      ownedEquip = { ...INITIAL_OWNED_EQUIP, ...(data.ownedEquip || {}) };
       flags = { ...INITIAL_FLAGS, ...data.flags };
+      visitedWarps = Array.isArray(data.visitedWarps) && data.visitedWarps.length ? [...data.visitedWarps] : ["village"];
+      boughtShopIds = Array.isArray(data.boughtShopIds) ? [...data.boughtShopIds] : [];
+      maps = deepClone(data.maps);
       currentMapId = data.currentMapId;
       heroPos = { x: data.heroPos.x, y: data.heroPos.y };
-      maps = {};
-      Object.keys(MAPS).forEach((id) => {
-        maps[id] = data.maps[id].map((row) => [...row]);
-      });
-      boughtIds = [...data.boughtIds];
-      battlesWon = typeof data.battlesWon === "number" ? data.battlesWon : 0;
+      battlesWon = data.battlesWon || 0;
       lastSavedAt = data.savedAt || "日時ふめい";
-      currentEnemyIndex = 0;
-      currentEnemyPos = null;
+      defendState = { hero: false, mina: false, gail: false };
+      ironwallActor = null;
+      battleMenuMode = "main";
       isRandomBattle = false;
       stepsSinceBattle = 0;
-      heroDefending = false;
-      minaDefending = false;
-      battleMenuMode = "main";
-      enemy = { ...enemies[0], usedRegen: false };
-      enemyIconEl.classList.remove("enemy-hit");
-      heroCardEl.classList.remove("hero-damage");
-      minaCardEl.classList.remove("hero-damage");
-      activeActor = "hero";
       pendingPostBattle = null;
-      dialogueLines = [];
-      dialogueCallback = null;
       phase = "map";
     }
 
-    // パーティ関連ユーティリティ
-    function getPartyMembers() {
-      return flags.joinedMina ? [hero, mina] : [hero];
-    }
-
-    function getAliveMembers() {
-      return getPartyMembers().filter((m) => m.hp > 0);
-    }
-
-    function getFirstAliveActor() {
-      if (hero.hp > 0) return "hero";
-      if (flags.joinedMina && mina.hp > 0) return "mina";
-      return "hero";
-    }
-
-    function getActiveMemberObj() {
-      return activeActor === "mina" ? mina : hero;
-    }
-
-    function startActorTurn(actorKey) {
-      activeActor = actorKey;
-      battleMenuMode = "main";
-      if (actorKey === "hero") heroDefending = false;
-      if (actorKey === "mina") minaDefending = false;
-    }
-
-    function initMinaOnJoin() {
-      const bonusLevels = Math.max(0, hero.lv - 1);
-      mina = {
-        ...INITIAL_MINA,
-        lv: hero.lv,
-        maxHp: INITIAL_MINA.maxHp + bonusLevels * 8,
-        maxMp: INITIAL_MINA.maxMp + bonusLevels * 6,
-        atk: INITIAL_MINA.atk + bonusLevels * 2,
-        magicBonus: INITIAL_MINA.magicBonus + bonusLevels * 1,
-      };
-      if (boughtIds.includes("ring")) mina.magicBonus += 6;
-      if (boughtIds.includes("robe")) {
-        mina.maxHp += 35;
-        mina.maxMp += 12;
-      }
-      mina.hp = mina.maxHp;
-      mina.mp = mina.maxMp;
-    }
-
-    function restorePartyFull() {
-      hero.hp = hero.maxHp;
-      hero.mp = hero.maxMp;
-      if (flags.joinedMina) {
-        mina.hp = mina.maxHp;
-        mina.mp = mina.maxMp;
-      }
-    }
-
-    // 7. 会話システム
+    // ===== 会話 =====
     function startDialogue(lines, onFinish = null, bgMode = "map") {
       dialogueLines = lines;
       dialogueIndex = 0;
@@ -1544,78 +898,102 @@
       } else {
         const cb = dialogueCallback;
         dialogueLines = [];
-        dialogueIndex = 0;
         dialogueCallback = null;
-        if (cb) {
-          cb();
-        } else {
-          phase = "map";
-          render();
-        }
+        if (cb) cb();
+        else { phase = "map"; render(); }
       }
     }
 
-    // 8. 画面描画ヘルパー
-    function updateHpBar(barEl, current, max) {
-      const ratio = Math.max(0, Math.min(100, (current / max) * 100));
-      barEl.style.width = `${ratio}%`;
-      if (ratio > 50) {
-        barEl.style.backgroundColor = "#3cd070";
-      } else if (ratio > 20) {
-        barEl.style.backgroundColor = "#f5c542";
-      } else {
-        barEl.style.backgroundColor = "#e74c3c";
-      }
+    // ===== 描画 =====
+    function updateHpBar(el, cur, max) {
+      const r = Math.max(0, Math.min(100, (cur / Math.max(1, max)) * 100));
+      el.style.width = `${r}%`;
+      el.style.backgroundColor = r > 50 ? "#3cd070" : r > 20 ? "#f5c542" : "#e74c3c";
     }
 
-    function triggerAnim(el, className) {
-      el.classList.remove(className);
+    function triggerAnim(el, cls) {
+      el.classList.remove(cls);
       void el.offsetWidth;
-      el.classList.add(className);
+      el.classList.add(cls);
     }
 
-    function renderMinimap(currentMap, mapDef) {
-      const mapH = currentMap.length;
-      const mapW = currentMap[0].length;
-      minimapGridEl.style.gridTemplateColumns = `repeat(${mapW}, 1fr)`;
-      minimapGridEl.innerHTML = "";
+    function renderParty() {
+      const joined = getJoinedIds();
+      $("heroGold").textContent = members.hero.gold || 0;
+      $("sealWindBadge").hidden = !flags.gotSealWind;
+      $("sealWaterBadge").hidden = !flags.gotSealWater;
+      $("encToggleBtn").textContent = encounterEnabled ? "⚔️ 遭遇ON" : "🕊 遭遇OFF";
+      $("encToggleBtn").classList.toggle("enc-on", encounterEnabled);
+      $("muteBtn").textContent = isMuted ? "🔇 音OFF" : "🔊 音ON";
+      partyGridEl.classList.toggle("has-mina", flags.joinedMina);
+      partyGridEl.innerHTML = "";
 
-      for (let y = 0; y < mapH; y++) {
-        for (let x = 0; x < mapW; x++) {
-          const tile = currentMap[y][x];
+      joined.forEach((id) => {
+        const m = members[id];
+        const st = getMemberStats(id);
+        const card = document.createElement("div");
+        card.id = `card_${id}`;
+        card.className = "member-card";
+        if (id === "gail") card.classList.add("span-2");
+        if (phase === "player" && activeActor === id) card.classList.add("active-turn");
+        if (defendState[id] && m.hp > 0) card.classList.add("defending-state");
+        if (m.hp === 0) card.classList.add("ko-member");
+
+        let badges = "";
+        if (defendState[id]) badges += `<span class="state-badge badge-def">${ironwallActor === id ? "🏰鉄壁" : "🛡️防御"}</span>`;
+        if (m.status.poison) badges += `<span class="state-badge badge-poison">☠️どく</span>`;
+        if (m.status.sleepTurns > 0) badges += `<span class="state-badge badge-sleep">💤眠り</span>`;
+
+        const subLine = id === "hero"
+          ? `Lv.${m.lv} EXP ${m.exp}/${m.nextExp}`
+          : `Lv.${m.lv}（${m.role}）`;
+
+        card.innerHTML = `
+          <div class="member-top">
+            <div class="member-avatar" id="av_${id}"></div>
+            <div class="member-meta">
+              <div class="member-name-row"><strong>${m.name}</strong>${badges}</div>
+              <div>${subLine}</div>
+            </div>
+          </div>
+          <div class="hp-label">HP: ${m.hp} / ${st.maxHp} MP: ${m.mp} / ${st.maxMp}</div>
+          <div class="bar-wrap"><div class="bar-fill" id="hpbar_${id}"></div></div>
+          <div class="member-stats">
+            <span>ATK ${st.atk}</span>
+            <span>DEF ${st.def}</span>
+            <span>MAG +${st.mag}</span>
+          </div>
+        `;
+        partyGridEl.appendChild(card);
+        setVisual($(`av_${id}`), m.image, m.icon, m.name);
+        updateHpBar($(`hpbar_${id}`), m.hp, st.maxHp);
+      });
+    }
+
+    function renderMinimap(curMap, mapDef) {
+      minimapGridEl.innerHTML = "";
+      for (let y = 0; y < curMap.length; y++) {
+        for (let x = 0; x < curMap[0].length; x++) {
+          const tile = curMap[y][x];
           const dot = document.createElement("div");
           dot.className = "mm-cell";
-
-          if (x === heroPos.x && y === heroPos.y) {
-            dot.classList.add("mm-hero");
-          } else if (tile === "M") {
-            dot.classList.add("mm-mountain");
-          } else if (tile === "W") {
-            dot.classList.add("mm-water");
-          } else if (tile === "P") {
-            dot.classList.add("mm-path");
-          } else if (tile === "B") {
-            dot.classList.add("mm-wall");
-          } else if (tile === "L") {
-            dot.classList.add("mm-lava");
-          } else if (tile === "D") {
-            dot.classList.add("mm-carpet");
-          } else if (tile === "H" || tile === "F") {
-            dot.classList.add("mm-inn");
-          } else if (tile === "S") {
-            dot.classList.add("mm-shop");
-          } else if (tile === "E" || tile === "N" || tile === "G") {
-            dot.classList.add("mm-npc");
-          } else if (tile === "C") {
-            dot.classList.add("mm-chest");
-          } else if (tile === ">" || tile === "<") {
-            dot.classList.add("mm-portal");
-          } else if (/^\d$/.test(tile)) {
-            dot.classList.add("mm-enemy");
-          } else {
-            dot.classList.add(mapDef.isCastle ? "mm-floor" : "mm-grass");
-          }
-
+          if (x === heroPos.x && y === heroPos.y) dot.classList.add("mm-hero");
+          else if (tile === "M") dot.classList.add("mm-mountain");
+          else if (tile === "T") dot.classList.add("mm-tree");
+          else if (tile === "Z") dot.classList.add("mm-swamp");
+          else if (tile === "W") dot.classList.add("mm-water");
+          else if (tile === "P") dot.classList.add("mm-path");
+          else if (tile === "B" || tile === "R") dot.classList.add("mm-wall");
+          else if (tile === "L") dot.classList.add("mm-lava");
+          else if (tile === "D") dot.classList.add("mm-carpet");
+          else if (tile === "H" || tile === "F") dot.classList.add("mm-inn");
+          else if (tile === "S") dot.classList.add("mm-shop");
+          else if (tile === "E" || tile === "N" || tile === "G" || tile === "A") dot.classList.add("mm-npc");
+          else if (tile === "C") dot.classList.add("mm-chest");
+          else if (tile === "I" || tile === "K" || tile === "Q") dot.classList.add("mm-event");
+          else if (tile === ">" || tile === "<") dot.classList.add("mm-portal");
+          else if (FIXED_ENEMIES[tile]) dot.classList.add("mm-enemy");
+          else dot.classList.add(mapDef.isCastle ? "mm-floor" : mapDef.isForest ? "mm-forest" : "mm-grass");
           minimapGridEl.appendChild(dot);
         }
       }
@@ -1623,453 +1001,465 @@
 
     function renderMap() {
       const mapDef = MAPS[currentMapId];
-      const currentMap = maps[currentMapId];
-      const mapH = currentMap.length;
-      const mapW = currentMap[0].length;
-      const viewW = Math.min(VIEW_SIZE, mapW);
-      const viewH = Math.min(VIEW_SIZE, mapH);
-      const startX = Math.max(0, Math.min(mapW - viewW, heroPos.x - Math.floor(viewW / 2)));
-      const startY = Math.max(0, Math.min(mapH - viewH, heroPos.y - Math.floor(viewH / 2)));
+      const curMap = maps[currentMapId];
+      const mapH = curMap.length, mapW = curMap[0].length;
+      const viewW = Math.min(VIEW_SIZE, mapW), viewH = Math.min(VIEW_SIZE, mapH);
+      const sx = Math.max(0, Math.min(mapW - viewW, heroPos.x - Math.floor(viewW / 2)));
+      const sy = Math.max(0, Math.min(mapH - viewH, heroPos.y - Math.floor(viewH / 2)));
 
-      mapTitleEl.textContent = mapDef.name;
-      mapTitleEl.classList.toggle("castle-title", mapDef.isCastle);
-      coordTextEl.textContent = `X:${heroPos.x} Y:${heroPos.y}`;
-      worldMapBtn.textContent = showWorldMap ? "🗺 閉じる" : "🗺 全体";
-      worldMapBtn.classList.toggle("map-open", showWorldMap);
-      mapLegendEl.textContent = mapDef.legend;
+      const titleEl = $("mapTitle");
+      titleEl.textContent = mapDef.name;
+      titleEl.className = "map-title" + (mapDef.isCastle ? " castle-title" : mapDef.isForest ? " forest-title" : "");
+      $("coordText").textContent = `X:${heroPos.x} Y:${heroPos.y}`;
+      $("worldMapBtn").textContent = showWorldMap ? "🗺 閉じる" : "🗺 全体";
+      $("worldMapBtn").classList.toggle("active-btn", showWorldMap);
+      $("mapLegend").textContent = mapDef.legend;
       mapWindowEl.classList.toggle("castle-window", mapDef.isCastle);
+      mapWindowEl.classList.toggle("forest-window", Boolean(mapDef.isForest));
 
-      mapGridEl.style.gridTemplateColumns = `repeat(${viewW}, 1fr)`;
       mapGridEl.innerHTML = "";
-
-      for (let y = startY; y < startY + viewH; y++) {
-        for (let x = startX; x < startX + viewW; x++) {
-          const tile = currentMap[y][x];
+      for (let y = sy; y < sy + viewH; y++) {
+        for (let x = sx; x < sx + viewW; x++) {
+          const tile = curMap[y][x];
           const cell = document.createElement("div");
           cell.className = "tile";
-
           if (x === heroPos.x && y === heroPos.y) {
             cell.classList.add(mapDef.floorClass, "hero-tile");
             setVisual(cell, IMAGES.hero, "🧝", "ゆうしゃ");
-          } else if (tile === "M") {
-            cell.classList.add("tile-mountain");
-            cell.textContent = "⛰️";
-          } else if (tile === "W") {
-            cell.classList.add("tile-water");
-            cell.textContent = "🌊";
-          } else if (tile === "P") {
-            cell.classList.add("tile-path");
-          } else if (tile === "H") {
-            cell.classList.add("tile-inn");
-            cell.textContent = "🏠";
-          } else if (tile === "S") {
-            cell.classList.add("tile-shop");
-            cell.textContent = "🪙";
-          } else if (tile === "E") {
-            cell.classList.add("tile-npc");
-            setVisual(cell, IMAGES.elder, "👴", "村長");
-          } else if (tile === "N") {
-            cell.classList.add("tile-npc");
-            setVisual(cell, IMAGES.mina, "🧙‍♀️", "ミナ");
-          } else if (tile === "G") {
-            cell.classList.add("tile-npc");
-            setVisual(cell, IMAGES.guard, "🛡️", "門番兵士");
-          } else if (tile === "B") {
-            cell.classList.add("tile-wall");
-            cell.textContent = "🧱";
-          } else if (tile === "L") {
-            cell.classList.add("tile-lava");
-            cell.textContent = "🔥";
-          } else if (tile === "D") {
-            cell.classList.add("tile-carpet");
-          } else if (tile === "F") {
-            cell.classList.add("tile-fountain");
-            cell.textContent = "⛲";
-          } else if (tile === ">") {
-            cell.classList.add("tile-portal");
-            cell.textContent = "🏰";
-          } else if (tile === "<") {
-            cell.classList.add("tile-portal");
-            cell.textContent = "🚪";
-          } else if (tile === "C") {
-            cell.classList.add(mapDef.floorClass);
-            cell.textContent = "🎁";
-          } else if (/^\d$/.test(tile) && enemies[Number(tile)]) {
-            const idx = Number(tile);
-            const e = enemies[idx];
-            cell.classList.add(e.isBoss ? "tile-boss" : mapDef.floorClass);
+          } else if (tile === "M") { cell.classList.add("tile-mountain"); cell.textContent = "⛰️"; }
+          else if (tile === "W") { cell.classList.add("tile-water"); cell.textContent = "🌊"; }
+          else if (tile === "T") { cell.classList.add("tile-tree"); cell.textContent = "🌲"; }
+          else if (tile === "Z") { cell.classList.add("tile-swamp"); cell.textContent = "☣️"; }
+          else if (tile === "R") { cell.classList.add("tile-ruin-wall"); cell.textContent = "🗿"; }
+          else if (tile === "Q") { cell.classList.add("tile-gate"); cell.textContent = "🔒"; }
+          else if (tile === "I") { cell.classList.add(mapDef.floorClass); cell.textContent = "📜"; }
+          else if (tile === "K") { cell.classList.add(mapDef.floorClass); cell.textContent = "✨"; }
+          else if (tile === "P") { cell.classList.add("tile-path"); }
+          else if (tile === "H") { cell.classList.add("tile-inn"); cell.textContent = "🏠"; }
+          else if (tile === "S") { cell.classList.add("tile-shop"); cell.textContent = "🪙"; }
+          else if (tile === "E") { cell.classList.add("tile-npc"); setVisual(cell, IMAGES.elder, "👴", "村長"); }
+          else if (tile === "N") { cell.classList.add("tile-npc"); setVisual(cell, IMAGES.mina, "🧙‍♀️", "ミナ"); }
+          else if (tile === "G") { cell.classList.add("tile-npc"); setVisual(cell, IMAGES.guard, "🛡️", "門番兵士"); }
+          else if (tile === "A") { cell.classList.add("tile-npc"); setVisual(cell, IMAGES.gail, "🛡️", "ガイル"); }
+          else if (tile === "B") { cell.classList.add("tile-wall"); cell.textContent = "🧱"; }
+          else if (tile === "L") { cell.classList.add("tile-lava"); cell.textContent = "🔥"; }
+          else if (tile === "D") { cell.classList.add("tile-carpet"); }
+          else if (tile === "F") { cell.classList.add("tile-fountain"); cell.textContent = "⛲"; }
+          else if (tile === ">") { cell.classList.add("tile-portal"); cell.textContent = currentMapId === "field" ? "🌲" : "🏰"; }
+          else if (tile === "<") { cell.classList.add("tile-portal"); cell.textContent = "🚪"; }
+          else if (tile === "C") { cell.classList.add(mapDef.floorClass); cell.textContent = "🎁"; }
+          else if (FIXED_ENEMIES[tile]) {
+            const e = FIXED_ENEMIES[tile];
+            cell.classList.add(e.isBoss || e.isChapterBoss ? "tile-boss" : mapDef.floorClass);
             setVisual(cell, e.image, e.icon, e.name);
           } else {
             cell.classList.add(mapDef.floorClass);
           }
-
           mapGridEl.appendChild(cell);
         }
       }
 
-      worldMapPanelEl.hidden = !showWorldMap;
-      if (showWorldMap) {
-        renderMinimap(currentMap, mapDef);
+      $("worldMapPanel").hidden = !showWorldMap;
+      if (showWorldMap) renderMinimap(curMap, mapDef);
+    }
+
+    function formatEquipStats(eq) {
+      const p = [];
+      if (eq.atk) p.push(`ATK+${eq.atk}`);
+      if (eq.def) p.push(`DEF+${eq.def}`);
+      if (eq.hp) p.push(`HP+${eq.hp}`);
+      if (eq.mp) p.push(`MP+${eq.mp}`);
+      if (eq.mag) p.push(`MAG+${eq.mag}`);
+      if (eq.poisonResist) p.push("毒耐性50%");
+      return p.join(" ");
+    }
+
+    function renderEquipPanel() {
+      // マップ用道具バー
+      $("fieldInvBar").innerHTML = `
+        <span>やくそう:${inventory.potions} / せいすい:${inventory.ethers} / どくけし:${inventory.antidotes}</span>
+        <div style="display:flex; gap:4px;">
+          <button id="fPotionBtn" ${inventory.potions <= 0 ? "disabled" : ""}>薬草</button>
+          <button id="fAntidoteBtn" ${inventory.antidotes <= 0 ? "disabled" : ""}>毒消</button>
+        </div>
+      `;
+      $("fPotionBtn").onclick = () => useFieldItem("potion");
+      $("fAntidoteBtn").onclick = () => useFieldItem("antidote");
+
+      // キャラタブ
+      const joined = getJoinedIds();
+      if (!joined.includes(equipSelectedMember)) equipSelectedMember = "hero";
+      const tabsEl = $("equipMemberTabs");
+      tabsEl.innerHTML = "";
+      joined.forEach((id) => {
+        const b = document.createElement("button");
+        b.textContent = `${members[id].icon} ${members[id].name}`;
+        b.className = id === equipSelectedMember ? "tab-active" : "";
+        b.onclick = () => { equipSelectedMember = id; equipPickingSlot = null; playSe("step"); render(); };
+        tabsEl.appendChild(b);
+      });
+
+      const m = members[equipSelectedMember];
+      const st = getMemberStats(equipSelectedMember);
+      $("equipSummary").textContent = `${m.name}（Lv.${m.lv}）HP:${st.maxHp} MP:${st.maxMp} ATK:${st.atk} DEF:${st.def} MAG:+${st.mag}`;
+
+      const slotsArea = $("equipSlotsArea");
+      const pickerArea = $("equipPickerArea");
+      if (!equipPickingSlot) {
+        slotsArea.hidden = false;
+        pickerArea.hidden = true;
+        slotsArea.innerHTML = "";
+        ["weapon", "armor", "accessory"].forEach((slot) => {
+          const curId = m.equip[slot];
+          const curItem = curId ? EQUIP_ITEMS[curId] : null;
+          const card = document.createElement("div");
+          card.className = "slot-card";
+          card.innerHTML = `
+            <div class="slot-info">
+              <div class="slot-label">${EQUIP_SLOT_LABELS[slot]}</div>
+              <div><strong>${curItem ? curItem.name : "（そうびなし）"}</strong></div>
+              <div style="font-size:10px;color:#bbb;">${curItem ? formatEquipStats(curItem) : "—"}</div>
+            </div>
+            <button type="button" data-slot="${slot}">変更</button>
+          `;
+          card.querySelector("button").onclick = () => { equipPickingSlot = slot; playSe("step"); render(); };
+          slotsArea.appendChild(card);
+        });
+      } else {
+        slotsArea.hidden = true;
+        pickerArea.hidden = false;
+        $("equipPickerTitle").textContent = `${m.name} の ${EQUIP_SLOT_LABELS[equipPickingSlot]} をえらぶ`;
+        const listEl = $("equipPickerList");
+        listEl.innerHTML = "";
+
+        // はずすボタン
+        if (m.equip[equipPickingSlot]) {
+          const rmBtn = document.createElement("button");
+          rmBtn.className = "equip-opt";
+          rmBtn.style.borderColor = "#f87171";
+          rmBtn.innerHTML = `<span>▶ そうびを はずす</span><span class="equip-opt-sub">空きスロットにする</span>`;
+          rmBtn.onclick = () => applyEquipChange(equipSelectedMember, equipPickingSlot, null);
+          listEl.appendChild(rmBtn);
+        }
+
+        Object.keys(ownedEquip).forEach((eqId) => {
+          const total = ownedEquip[eqId] || 0;
+          const eq = EQUIP_ITEMS[eqId];
+          if (!eq || total <= 0 || eq.slot !== equipPickingSlot) return;
+          if (!eq.allowed.includes(equipSelectedMember)) return;
+
+          const isCurrent = m.equip[equipPickingSlot] === eqId;
+          const usedByOthers = countEquippedByOthers(eqId, equipSelectedMember, equipPickingSlot);
+          const freeCount = total - usedByOthers - (isCurrent ? 1 : 0);
+          const otherOwner = freeCount <= 0 && !isCurrent ? findEquippedOwner(eqId, equipSelectedMember, equipPickingSlot) : null;
+
+          // ステータス差分プレビュー
+          const nextEquip = { ...m.equip, [equipPickingSlot]: eqId };
+          const nextSt = getMemberStats(equipSelectedMember, nextEquip);
+          const diffs = [
+            ["ATK", nextSt.atk - st.atk],
+            ["DEF", nextSt.def - st.def],
+            ["HP", nextSt.maxHp - st.maxHp],
+            ["MP", nextSt.maxMp - st.maxMp],
+            ["MAG", nextSt.mag - st.mag],
+          ].filter(([, d]) => d !== 0).map(([k, d]) =>
+            `<span class="${d > 0 ? "stat-diff-pos" : "stat-diff-neg"}">${k}${d > 0 ? `+${d}` : d}</span>`
+          ).join(" ");
+
+          const btn = document.createElement("button");
+          btn.className = "equip-opt";
+          btn.disabled = isCurrent;
+          if (isCurrent) btn.style.borderColor = "#ffd700";
+
+          const tag = isCurrent
+            ? "（そうび中）"
+            : otherOwner
+              ? `<span class="equip-owner">⇄ ${members[otherOwner.id].name}からつけかえ</span>`
+              : `空き:${freeCount}/${total}`;
+
+          btn.innerHTML = `
+            <div class="equip-opt-top"><span>${eq.name}</span><span>${tag}</span></div>
+            <div class="equip-opt-sub">${eq.desc}｜${formatEquipStats(eq)}</div>
+            <div class="equip-opt-sub">${diffs || "能力変化なし"}</div>
+          `;
+          btn.onclick = () => applyEquipChange(equipSelectedMember, equipPickingSlot, eqId, otherOwner);
+          listEl.appendChild(btn);
+        });
       }
     }
 
-    function renderShop() {
-      shopItemsEl.innerHTML = "";
+    function applyEquipChange(memberId, slot, equipId, otherOwner = null) {
+      if (equipId && otherOwner) {
+        // 他キャラから外して付け替え
+        members[otherOwner.id].equip[otherOwner.slot] = null;
+        clampMemberVitals(otherOwner.id);
+      }
+      members[memberId].equip[slot] = equipId;
+      clampMemberVitals(memberId);
+      playSe("guard");
+      const eqName = equipId ? EQUIP_ITEMS[equipId].name : "なし";
+      message = otherOwner
+        ? `${members[otherOwner.id].name}から『${eqName}』をはずし、${members[memberId].name}にそうびした！`
+        : `${members[memberId].name}の ${EQUIP_SLOT_LABELS[slot]} を『${eqName}』にした！`;
+      equipPickingSlot = null;
+      saveGame();
+      render();
+    }
 
-      SHOP_ITEMS.forEach((item) => {
-        if (item.requiresMina && !flags.joinedMina) return;
-        const isSoldOut = item.oneTime && boughtIds.includes(item.id);
-        const canAfford = hero.gold >= item.price;
+    function useFieldItem(kind) {
+      const joined = getJoinedIds();
+      if (kind === "potion" && inventory.potions > 0) {
+        const target = joined.map((id) => ({ id, m: members[id], st: getMemberStats(id) }))
+          .filter((x) => x.m.hp < x.st.maxHp)
+          .sort((a, b) => a.m.hp / a.st.maxHp - b.m.hp / b.st.maxHp)[0];
+        if (!target) { message = "みんな HPは まんたんだ！"; render(); return; }
+        inventory.potions -= 1;
+        const prev = target.m.hp;
+        target.m.hp = Math.min(target.st.maxHp, target.m.hp + 25);
+        playSe("heal");
+        message = `${target.m.name}に やくそうを つかった！（HP+${target.m.hp - prev}）`;
+        saveGame();
+      } else if (kind === "antidote" && inventory.antidotes > 0) {
+        const target = joined.find((id) => members[id].status.poison);
+        if (!target) { message = "どく状態の なかまは いない。"; render(); return; }
+        inventory.antidotes -= 1;
+        members[target].status.poison = false;
+        const st = getMemberStats(target);
+        members[target].hp = Math.min(st.maxHp, members[target].hp + 10);
+        playSe("heal");
+        message = `${members[target].name}の どくが 治った！（HP+10）`;
+        saveGame();
+      }
+      render();
+    }
 
-        const wrap = document.createElement("div");
-        wrap.className = "shop-item";
-
+    function renderWarpPanel() {
+      const list = $("warpList");
+      list.innerHTML = "";
+      visitedWarps.forEach((wid) => {
+        const wp = WARP_POINTS[wid];
+        if (!wp) return;
         const btn = document.createElement("button");
-        btn.disabled = isSoldOut || !canAfford;
-        btn.textContent = isSoldOut
-          ? `▶ ${item.name}（そうびずみ）`
-          : `▶ ${item.name}（${item.price} G）`;
-        btn.addEventListener("click", () => buyItem(item));
-
-        const desc = document.createElement("div");
-        desc.className = "shop-desc";
-        desc.textContent = item.desc;
-
-        wrap.appendChild(btn);
-        wrap.appendChild(desc);
-        shopItemsEl.appendChild(wrap);
+        btn.textContent = `▶ ${wp.name}`;
+        btn.onclick = () => {
+          playSe("warp");
+          currentMapId = wp.mapId;
+          heroPos = { x: wp.x, y: wp.y };
+          stepsSinceBattle = 0;
+          phase = "map";
+          message = `${wp.name} へ ひとっとびした！`;
+          saveGame();
+          render();
+        };
+        list.appendChild(btn);
       });
     }
 
-    function renderMagicSubmenu() {
-      magicListEl.innerHTML = "";
-      const actor = getActiveMemberObj();
-      const spellList = SPELLS[activeActor] || SPELLS.hero;
+    function renderShop() {
+      const list = SHOP_CATALOG[currentMapId] || SHOP_CATALOG.field;
+      $("shopTitle").textContent = currentMapId === "forest" ? "🪙 もりの しょうにんの みせ" : "🪙 たびの しょうにんの みせ";
+      const area = $("shopItems");
+      area.innerHTML = "";
+      list.forEach((item) => {
+        if (item.requiresMina && !flags.joinedMina) return;
+        const soldOut = item.unique && boughtShopIds.includes(item.id);
+        const canAfford = (members.hero.gold || 0) >= item.price;
+        const ownTxt = item.kind === "equip" ? ` [所持:${ownedEquip[item.equipId] || 0}]` : ` [所持:${inventory[item.key] || 0}]`;
 
-      spellList.forEach((spell) => {
-        const unlocked = actor.lv >= spell.unlockLv;
-        const canCast = unlocked && actor.mp >= spell.cost;
+        const wrap = document.createElement("div");
+        wrap.className = "shop-item";
         const btn = document.createElement("button");
-        btn.disabled = !canCast;
+        btn.disabled = soldOut || !canAfford;
+        btn.textContent = soldOut ? `▶ ${item.name}（うりきれ）` : `▶ ${item.name}（${item.price} G）`;
+        btn.onclick = () => buyItem(item);
+        const desc = document.createElement("div");
+        desc.className = "shop-desc";
+        desc.textContent = item.desc + ownTxt;
+        wrap.appendChild(btn);
+        wrap.appendChild(desc);
+        area.appendChild(wrap);
+      });
+    }
 
-        const left = document.createElement("span");
-        left.textContent = unlocked
-          ? `${ELEMENT_META[spell.element]} ${spell.name}`
-          : `🔒 ${spell.name}`;
+    function buyItem(item) {
+      if (phase !== "shop") return;
+      if (item.unique && boughtShopIds.includes(item.id)) return;
+      if ((members.hero.gold || 0) < item.price) return;
+      members.hero.gold -= item.price;
+      playSe("chest");
+      if (item.kind === "consumable") {
+        inventory[item.key] = (inventory[item.key] || 0) + 1;
+        message = `${item.name}を かった！（所持 ${inventory[item.key]}こ）`;
+      } else {
+        grantEquip(item.equipId, 1);
+        if (item.unique) boughtShopIds.push(item.id);
+        message = `${item.name}を てにいれた！\n（「🎒 そうび」から つけかえよう！）`;
+      }
+      saveGame();
+      render();
+    }
 
-        const right = document.createElement("span");
-        right.className = "spell-meta";
-        right.textContent = unlocked
-          ? `MP ${spell.cost} / ${spell.desc}`
-          : `Lv.${spell.unlockLv}で しゅうとく`;
-
-        btn.appendChild(left);
-        btn.appendChild(right);
-        btn.addEventListener("click", () => castSpell(spell));
-        magicListEl.appendChild(btn);
+    function renderMagicSubmenu() {
+      const list = $("magicList");
+      list.innerHTML = "";
+      const actor = members[activeActor];
+      (SPELLS[activeActor] || []).forEach((s) => {
+        const unlocked = actor.lv >= s.unlockLv;
+        const btn = document.createElement("button");
+        btn.disabled = !unlocked || actor.mp < s.cost;
+        btn.innerHTML = `
+          <span>${unlocked ? `${ELEMENT_META[s.element]} ${s.name}` : `🔒 ${s.name}`}</span>
+          <span class="spell-meta">${unlocked ? `MP ${s.cost} / ${s.desc}` : `Lv.${s.unlockLv}で習得`}</span>
+        `;
+        btn.onclick = () => castSpell(s);
+        list.appendChild(btn);
       });
     }
 
     function render() {
-      // パーティ共通
-      heroGoldEl.textContent = hero.gold;
-      sealBadgeEl.hidden = !flags.gotSealWind;
-      encToggleBtn.textContent = encounterEnabled ? "⚔️ 遭遇ON" : "🕊 遭遇OFF";
-      encToggleBtn.classList.toggle("enc-on", encounterEnabled);
-      muteBtn.textContent = isMuted ? "🔇 音OFF" : "🔊 音ON";
-      partyGridEl.classList.toggle("two-cols", flags.joinedMina);
+      renderParty();
 
-      // ゆうしゃカード
-      setVisual(heroAvatarEl, IMAGES.hero, "🧝", "ゆうしゃ");
-      heroNameEl.textContent = hero.name;
-      heroDefBadgeEl.hidden = !heroDefending;
-      heroLvEl.textContent = hero.lv;
-      heroExpEl.textContent = hero.exp;
-      heroNextExpEl.textContent = hero.nextExp;
-      heroHpEl.textContent = hero.hp;
-      heroMaxHpEl.textContent = hero.maxHp;
-      updateHpBar(heroHpBarEl, hero.hp, hero.maxHp);
-      heroMpEl.textContent = hero.mp;
-      heroMaxMpEl.textContent = hero.maxMp;
-      heroAtkEl.textContent = hero.atk;
-      heroMagicBonusEl.textContent = hero.magicBonus;
-
-      // ミナカード
-      minaCardEl.hidden = !flags.joinedMina;
-      if (flags.joinedMina) {
-        setVisual(minaAvatarEl, IMAGES.mina, "🧙‍♀️", "ミナ");
-        minaNameEl.textContent = mina.name;
-        minaDefBadgeEl.hidden = !minaDefending;
-        minaLvEl.textContent = mina.lv;
-        minaHpEl.textContent = mina.hp;
-        minaMaxHpEl.textContent = mina.maxHp;
-        updateHpBar(minaHpBarEl, mina.hp, mina.maxHp);
-        minaMpEl.textContent = mina.mp;
-        minaMaxMpEl.textContent = mina.maxMp;
-        minaAtkEl.textContent = mina.atk;
-        minaMagicBonusEl.textContent = mina.magicBonus;
-      }
-
-      // ターン＆防御＆戦闘不能ハイライト
-      const isPlayerTurn = phase === "player";
-      heroCardEl.classList.toggle("active-turn", isPlayerTurn && activeActor === "hero");
-      heroCardEl.classList.toggle("defending-state", heroDefending && hero.hp > 0);
-      heroCardEl.classList.toggle("ko-member", hero.hp === 0);
-      minaCardEl.classList.toggle("active-turn", isPlayerTurn && activeActor === "mina");
-      minaCardEl.classList.toggle("defending-state", flags.joinedMina && minaDefending && mina.hp > 0);
-      minaCardEl.classList.toggle("ko-member", flags.joinedMina && mina.hp === 0);
-
-      // 表示モード切り替え
       const isDialogue = phase === "dialogue";
       const isShop = phase === "shop";
+      const isEquip = phase === "equip";
+      const isWarp = phase === "warp";
       const isMap = phase === "map" || (isDialogue && dialogueBgMode === "map");
-      const isBattleView = (!isMap && !isShop) || (isDialogue && dialogueBgMode === "battle");
-      const isBattleActionArea = phase === "player" || phase === "enemy";
+      const isBattleView = (!isMap && !isShop && !isEquip && !isWarp) || (isDialogue && dialogueBgMode === "battle");
+      const isPlayerTurn = phase === "player";
 
       mapWindowEl.hidden = !isMap;
-      enemyWindowEl.hidden = !isBattleView;
+      equipWindowEl.hidden = !isEquip;
+      warpWindowEl.hidden = !isWarp;
       shopWindowEl.hidden = !isShop;
+      enemyWindowEl.hidden = !isBattleView;
       dialogueWindowEl.hidden = !isDialogue;
       logEl.hidden = isDialogue;
 
-      saveStatusEl.textContent = lastSavedAt
-        ? `セーブ：${lastSavedAt}（Lv.${hero.lv}・${flags.joinedMina ? "2人旅" : "1人旅"}・${battlesWon}勝）`
+      $("saveStatus").textContent = lastSavedAt
+        ? `セーブ：${lastSavedAt}（Lv.${members.hero.lv}・${getJoinedIds().length}人旅・${battlesWon}勝）`
         : `セーブ：なし（${battlesWon}勝）`;
 
       if (isMap) renderMap();
+      if (isEquip) renderEquipPanel();
+      if (isWarp) renderWarpPanel();
       if (isShop) renderShop();
 
       if (isDialogue && dialogueLines[dialogueIndex]) {
         const line = dialogueLines[dialogueIndex];
-        setVisual(dialoguePortraitEl, line.image, line.icon, line.speaker);
-        dialogueSpeakerEl.textContent = line.speaker;
-        dialogueTextEl.textContent = line.text;
-        dialogueStepEl.textContent = `${dialogueIndex + 1} / ${dialogueLines.length}`;
+        setVisual($("dialoguePortrait"), line.image, line.icon, line.speaker);
+        $("dialogueSpeaker").textContent = line.speaker;
+        $("dialogueText").textContent = line.text;
+        $("dialogueStep").textContent = `${dialogueIndex + 1} / ${dialogueLines.length}`;
       }
 
-      if (isBattleView) {
-        enemyWindowEl.classList.toggle("boss-window", Boolean(!isRandomBattle && enemy.isBoss));
-        stageInfoEl.classList.toggle("boss-badge", Boolean(!isRandomBattle && enemy.isBoss));
-        stageInfoEl.classList.toggle("encount-badge", isRandomBattle);
-        if (!isRandomBattle && enemy.isBoss) {
-          stageInfoEl.textContent = "★ LAST BOSS";
-        } else if (isRandomBattle) {
-          stageInfoEl.textContent = "🎲 ランダムそうぐう";
-        } else {
-          stageInfoEl.textContent = `BATTLE ${currentEnemyIndex + 1} / ${enemies.length}`;
-        }
-
-        weakBadgeEl.hidden = !enemy.weak;
-        if (enemy.weak) {
-          weakBadgeEl.textContent = `弱点：${ELEMENT_META[enemy.weak]}${ELEMENT_LABELS[enemy.weak]}`;
-        }
-
-        setVisual(enemyIconEl, enemy.image, enemy.icon, enemy.name);
-        enemyIconEl.classList.toggle("defeated", enemy.hp === 0);
-        enemyNameEl.textContent = enemy.name;
-        enemyHpEl.textContent = enemy.hp;
-        enemyMaxHpEl.textContent = enemy.maxHp;
-        updateHpBar(enemyHpBarEl, enemy.hp, enemy.maxHp);
+      if (isBattleView && enemy) {
+        enemyWindowEl.classList.toggle("castle-window", Boolean(enemy.isBoss));
+        enemyWindowEl.classList.toggle("forest-window", Boolean(enemy.isChapterBoss));
+        $("stageInfo").textContent = enemy.isBoss ? "★ LAST BOSS" : enemy.isChapterBoss ? "★ CHAPTER 2 BOSS" : isRandomBattle ? "🎲 ランダムそうぐう" : "⚔️ 固定シンボル戦";
+        $("stageInfo").className = "stage-info" + (enemy.isBoss ? " boss-badge" : isRandomBattle ? " encount-badge" : "");
+        $("weakBadge").hidden = !enemy.weak;
+        if (enemy.weak) $("weakBadge").textContent = `弱点:${ELEMENT_META[enemy.weak]}${ELEMENT_LABELS[enemy.weak]}`;
+        $("enemyDebuffBadge").hidden = !(enemy.atkDownTurns > 0);
+        if (enemy.atkDownTurns > 0) $("enemyDebuffBadge").textContent = `ATK↓(${enemy.atkDownTurns}T)`;
+        setVisual($("enemyIcon"), enemy.image, enemy.icon, enemy.name);
+        $("enemyIcon").classList.toggle("defeated", enemy.hp === 0);
+        $("enemyName").textContent = enemy.name;
+        $("enemyHp").textContent = enemy.hp;
+        $("enemyMaxHp").textContent = enemy.maxHp;
+        updateHpBar($("enemyHpBar"), enemy.hp, enemy.maxHp);
       }
 
       logEl.textContent = message;
 
       // コマンド枠
-      dpadEl.hidden = phase !== "map";
-      saveRowEl.hidden = phase !== "map";
-      deleteSaveBtn.disabled = !lastSavedAt;
-      nextDialogueBtn.hidden = !isDialogue;
+      $("dpad").hidden = phase !== "map";
+      $("mapUtilRow").hidden = phase !== "map";
+      $("saveRow").hidden = phase !== "map";
+      $("deleteSaveBtn").disabled = !lastSavedAt;
+      $("nextDialogueBtn").hidden = !isDialogue;
 
-      turnIndicatorEl.hidden = !(isPlayerTurn && flags.joinedMina);
-      if (isPlayerTurn && flags.joinedMina) {
-        turnIndicatorEl.textContent = activeActor === "mina"
-          ? "── ミナの ターン ──"
-          : "── ゆうしゃの ターン ──";
+      $("turnIndicator").hidden = !(isPlayerTurn && getJoinedIds().length > 1);
+      if (isPlayerTurn) $("turnIndicator").textContent = `── ${members[activeActor].name}の ターン ──`;
+
+      const inBattleActions = phase === "player" || phase === "enemy";
+      $("battleMainMenu").hidden = !(inBattleActions && battleMenuMode === "main");
+      $("magicSubmenu").hidden = !(isPlayerTurn && battleMenuMode === "magic");
+      $("itemSubmenu").hidden = !(isPlayerTurn && battleMenuMode === "item");
+
+      $("attackBtn").textContent = activeActor === "mina" ? "🪄 つえで たたく" : "⚔️ たたかう";
+      $("magicMenuBtn").textContent = activeActor === "gail" ? "💪 わざ" : "✨ まほう";
+      ["attackBtn", "defendBtn", "magicMenuBtn", "itemMenuBtn", "escapeBtn"].forEach((id) => {
+        $(id).disabled = !isPlayerTurn;
+      });
+      $("escapeBtn").hidden = !(inBattleActions && battleMenuMode === "main" && isRandomBattle);
+
+      if (isPlayerTurn && battleMenuMode === "magic") renderMagicSubmenu();
+      if (isPlayerTurn && battleMenuMode === "item") {
+        $("potionBtn").textContent = `やくそう（${inventory.potions}）`;
+        $("etherBtn").textContent = `せいすい（${inventory.ethers}）`;
+        $("antidoteBtn").textContent = `どくけしそう（${inventory.antidotes}）`;
+        $("potionBtn").disabled = inventory.potions <= 0;
+        $("etherBtn").disabled = inventory.ethers <= 0;
+        $("antidoteBtn").disabled = inventory.antidotes <= 0;
       }
 
-      const showMainMenu = isBattleActionArea && battleMenuMode === "main";
-      const showMagicMenu = isPlayerTurn && battleMenuMode === "magic";
-      const showItemMenu = isPlayerTurn && battleMenuMode === "item";
-
-      battleMainMenuEl.hidden = !showMainMenu;
-      magicSubmenuEl.hidden = !showMagicMenu;
-      itemSubmenuEl.hidden = !showItemMenu;
-
-      attackBtn.textContent = activeActor === "mina" ? "🪄 つえで たたく" : "⚔️ たたかう";
-      const isActionLocked = phase !== "player";
-      attackBtn.disabled = isActionLocked;
-      defendBtn.disabled = isActionLocked;
-      magicMenuBtn.disabled = isActionLocked;
-      itemMenuBtn.disabled = isActionLocked;
-
-      escapeBtn.hidden = !(showMainMenu && isRandomBattle);
-      escapeBtn.disabled = isActionLocked;
-
-      if (showMagicMenu) {
-        renderMagicSubmenu();
-      }
-
-      if (showItemMenu) {
-        potionBtn.textContent = `やくそう（${hero.potions}）`;
-        etherBtn.textContent = `せいすい（${hero.ethers}）`;
-        potionBtn.disabled = isActionLocked || hero.potions <= 0;
-        etherBtn.disabled = isActionLocked || hero.ethers <= 0;
-      }
-
-      toMapBtn.hidden = phase !== "win" && phase !== "shop";
+      const showBackToMap = phase === "win" || phase === "shop" || phase === "equip" || phase === "warp";
+      $("toMapBtn").hidden = !showBackToMap;
       if (phase === "win") {
-        toMapBtn.textContent = pendingPostBattle === "clear"
-          ? "▶ エンディングへ"
-          : pendingPostBattle === "dragon"
-            ? "▶ 封印を みる"
-            : "▶ マップへ もどる";
+        $("toMapBtn").textContent = pendingPostBattle === "clear" ? "▶ エンディングへ"
+          : pendingPostBattle === "dragon" ? "▶ 風の封印を うけとる"
+          : pendingPostBattle === "mist" ? "▶ 水の封印を うけとる"
+          : "▶ マップへ もどる";
       } else {
-        toMapBtn.textContent = "▶ マップへ もどる";
+        $("toMapBtn").textContent = "▶ マップへ もどる";
       }
-      continueBtn.hidden = phase !== "gameover" || !lastSavedAt;
-      retryBtn.hidden = phase !== "gameover" && phase !== "clear";
+
+      $("continueBtn").hidden = phase !== "gameover" || !lastSavedAt;
+      $("retryBtn").hidden = phase !== "gameover" && phase !== "clear";
     }
 
-    // 9. NPC会話・ストーリーイベント
+    // ===== イベント＆NPC会話 =====
     function talkElder() {
       if (!flags.talkedElder) {
         startDialogue([
-          {
-            speaker: "村長",
-            icon: "👴",
-            image: IMAGES.elder,
-            text: "おお、よく来てくれたな。今日も村は いい天気じゃ……\nといいたいところじゃが、少し よくない知らせがある。",
-          },
-          {
-            speaker: "村長",
-            icon: "👴",
-            image: IMAGES.elder,
-            text: "はるか東に眠る『三つの封印』のうち、\n『風の封印』が 大きく ゆらぎはじめたのじゃ。",
-          },
-          {
-            speaker: "村長",
-            icon: "👴",
-            image: IMAGES.elder,
-            text: "まものたちが 急に きょうぼう化したのも そのせいじゃろう。\n旅立つなら、となりで待っている ミナにも 声をかけてやれ。",
-          },
-          {
-            speaker: "村長",
-            icon: "👴",
-            image: IMAGES.elder,
-            text: "これは はなむけじゃ。やくそう 1こ と 20 G を持っていけ！",
-          },
+          { speaker: "村長", icon: "👴", image: IMAGES.elder, text: "おお、よく来てくれたな。\n『三つの封印』のうち『風の封印』が 大きく ゆらぎはじめたのじゃ。" },
+          { speaker: "村長", icon: "👴", image: IMAGES.elder, text: "旅立つなら となりの ミナ にも声をかけてやれ。\nこれは はなむけじゃ。やくそう1こ と 25 G を持っていけ！" },
         ], () => {
           flags.talkedElder = true;
-          hero.potions += 1;
-          hero.gold += 20;
+          inventory.potions += 1;
+          members.hero.gold = (members.hero.gold || 0) + 25;
           playSe("chest");
           phase = "map";
-          message = "村長から やくそう 1こ と 20 G を うけとった！\nつぎは みぎの ミナ（🧙‍♀️）に はなしかけよう。";
-          if (saveGame()) message += "\n（オートセーブしました）";
+          message = "村長から やくそう1こ と 25 G をもらった！\nつぎは みぎの ミナ（🧙‍♀️）に はなしかけよう。";
+          saveGame();
           render();
         });
       } else if (!flags.joinedMina) {
-        startDialogue([
-          {
-            speaker: "村長",
-            icon: "👴",
-            image: IMAGES.elder,
-            text: "ミナは すぐみぎに おるぞ。\n1人より 2人の方が、きっと 心強いはずじゃ。",
-          },
-        ], () => {
-          phase = "map";
-          message = "みぎの ミナ（🧙‍♀️）に はなしかけよう。";
-          render();
-        });
+        startDialogue([{ speaker: "村長", icon: "👴", image: IMAGES.elder, text: "ミナは すぐみぎに おるぞ。2人旅の方が心強いはずじゃ。" }]);
       } else if (!flags.gotSealWind) {
-        startDialogue([
-          {
-            speaker: "村長",
-            icon: "👴",
-            image: IMAGES.elder,
-            text: "ふたりとも 無事でなによりじゃ。\n南の道を進み、橋をこえた先の『ドラゴン』を めざすのじゃ。",
-          },
-          {
-            speaker: "ミナ",
-            icon: "🧙‍♀️",
-            image: IMAGES.mina,
-            text: "まかせて村長さん！ むずかしい敵は『ぼうぎょ』と『弱点の魔法』で 乗り切ろうね。",
-          },
-        ], () => {
-          phase = "map";
-          message = "たんさくを つづけよう！（🗺 全体 でマップ確認もできる）";
-          render();
-        });
+        startDialogue([{ speaker: "村長", icon: "👴", image: IMAGES.elder, text: "南の門番に話し、橋の先にある『ドラゴン』をめざすのじゃ！" }]);
+      } else if (!flags.gotSealWater) {
+        startDialogue([{ speaker: "村長", icon: "👴", image: IMAGES.elder, text: "風の封印を とりもどしたのか！ つぎは森の奥の『水の封印』じゃな。\n『🎒 そうび』で しっかり整えていくんじゃぞ。" }]);
       } else {
-        startDialogue([
-          {
-            speaker: "村長",
-            icon: "👴",
-            image: IMAGES.elder,
-            text: "『風の封印』を とりもどしたのか……！\nよくぞ そこまでやってのけたな。",
-          },
-          {
-            speaker: "村長",
-            icon: "👴",
-            image: IMAGES.elder,
-            text: "だが、『まおうの しろ』に満ちる闇は これからが本番じゃ。\nやどと店を うまく使って、しっかり準備するんじゃぞ。",
-          },
-        ], () => {
-          phase = "map";
-          message = "装備をととのえて、まおうの しろへ いこう！";
-          render();
-        });
+        startDialogue([{ speaker: "村長", icon: "👴", image: IMAGES.elder, text: "二つの封印が そろったか……！ あとは まおうの しろだけじゃ！" }]);
       }
     }
 
     function talkMina(x, y) {
       if (!flags.talkedElder) {
-        startDialogue([
-          {
-            speaker: "ミナ",
-            icon: "🧙‍♀️",
-            image: IMAGES.mina,
-            text: "おはよう！ いい朝だねー。\nあ、そういえば 村長さんが さっきから探してたよ。",
-          },
-          {
-            speaker: "ミナ",
-            icon: "🧙‍♀️",
-            image: IMAGES.mina,
-            text: "すぐひだりに いるから、先に話を聞いてきて！",
-          },
-        ], () => {
-          phase = "map";
-          message = "ひだりの 村長（👴）に はなしかけよう。";
-          render();
-        });
+        startDialogue([{ speaker: "ミナ", icon: "🧙‍♀️", image: IMAGES.mina, text: "おはよう！ 先にひだりの村長さんが探してたよ！" }]);
       } else if (!flags.joinedMina) {
         startDialogue([
-          {
-            speaker: "ミナ",
-            icon: "🧙‍♀️",
-            image: IMAGES.mina,
-            text: "……やっぱり、封印が ゆらぎはじめたんだね。\nじつはね、わたしの兄さんも 先月 調査に出てから戻ってないんだ。",
-          },
-          {
-            speaker: "ミナ",
-            icon: "🧙‍♀️",
-            image: IMAGES.mina,
-            text: "だから、ずっと待ってるだけじゃ イヤなんだ！\nねえ、わたしも 一緒に連れていってくれない？",
-          },
-          {
-            speaker: "ミナ",
-            icon: "🧙‍♀️",
-            image: IMAGES.mina,
-            text: "えへへ、ありがとう！ 回復の『キュア』と 風の魔法『ウインド』は わたしにまかせて！\nぜったい 笑顔で 帰ってこようね！",
-          },
+          { speaker: "ミナ", icon: "🧙‍♀️", image: IMAGES.mina, text: "じつはね、わたしの兄さんも 先月 調査に出てから戻ってないんだ。" },
+          { speaker: "ミナ", icon: "🧙‍♀️", image: IMAGES.mina, text: "わたしも一緒に連れていって！ 風の魔法と回復はまかせてね！" },
         ], () => {
           flags.joinedMina = true;
-          initMinaOnJoin();
+          initMemberOnJoin("mina");
           maps[currentMapId][y][x] = ".";
           playSe("levelup");
           phase = "map";
-          message = "ミナ（風の魔導士）が なかまになった！\nみせに『かぜのつえ』が ならんだようだ。";
-          if (saveGame()) message += "\n（オートセーブしました）";
+          message = "ミナ（風の魔導士）が なかまになった！\n店の『かぜのつえ』が かい禁された！";
+          saveGame();
           render();
         });
       }
@@ -2077,173 +1467,152 @@
 
     function talkGuard(x, y) {
       if (!flags.joinedMina) {
-        startDialogue([
-          {
-            speaker: "門番兵士",
-            icon: "🛡️",
-            image: IMAGES.guard,
-            text: "止まれ！ この橋の向こうは 魔物が きょうぼう化している。\nまずは村長に話を聞き、ミナと2人で 出直すんだ。",
-          },
-        ], () => {
-          phase = "map";
-          message = "村長（👴）と ミナ（🧙‍♀️）に はなしかけよう。";
-          render();
-        });
+        startDialogue([{ speaker: "門番兵士", icon: "🛡️", image: IMAGES.guard, text: "止まれ！ 村長に話を聞き、ミナと2人で出直すんだ。" }]);
       } else if (!flags.bridgeOpened) {
         startDialogue([
-          {
-            speaker: "門番兵士",
-            icon: "🛡️",
-            image: IMAGES.guard,
-            text: "おお、ミナも一緒か……。\nなら、止めはしない。だが、昨夜この橋の向こうで 不気味な竜の声が響いた。",
-          },
-          {
-            speaker: "門番兵士",
-            icon: "🛡️",
-            image: IMAGES.guard,
-            text: "北を守るスケルトンは 一撃がとんでもなく重い。\nこの やくそうを持っていけ。道は 今すぐ開ける！",
-          },
-          {
-            speaker: "ミナ",
-            icon: "🧙‍♀️",
-            image: IMAGES.mina,
-            text: "ありがとうございます！ 行こう、わたしたちなら 大丈夫！",
-          },
+          { speaker: "門番兵士", icon: "🛡️", image: IMAGES.guard, text: "ミナも一緒か。なら止めはしない。この先のドラゴンには気をつけろ！" },
+          { speaker: "門番兵士", icon: "🛡️", image: IMAGES.guard, text: "この やくそうを持っていけ。道を開けるぞ！" },
         ], () => {
           flags.bridgeOpened = true;
-          hero.potions += 1;
+          inventory.potions += 1;
           maps[currentMapId][y][x] = "P";
           maps[currentMapId][11][7] = "G";
           playSe("chest");
           phase = "map";
-          message = "門番兵士が 橋をあけてくれた！ やくそう 1こ をもらった！";
-          if (saveGame()) message += "\n（オートセーブしました）";
-          render();
-        });
-      } else if (!flags.gotSealWind) {
-        startDialogue([
-          {
-            speaker: "門番兵士",
-            icon: "🛡️",
-            image: IMAGES.guard,
-            text: "橋の先は ウルフや スケルトンが 待ちかまえている。\n危なくなったら いつでも村の やどへ戻って休むんだぞ。",
-          },
-        ], () => {
-          phase = "map";
-          message = "たんさくを つづけよう！";
+          message = "橋が開通した！ やくそう1こ をもらった！";
+          saveGame();
           render();
         });
       } else {
-        startDialogue([
-          {
-            speaker: "門番兵士",
-            icon: "🛡️",
-            image: IMAGES.guard,
-            text: "まさか本当に ドラゴンを倒して『風の封印』を取り戻すとはな……。\nまおうの しろの先には、俺たちの想像をこえる闇がある。油断するなよ。",
-          },
-        ], () => {
-          phase = "map";
-          message = "準備をととのえて、まおうの しろへ いこう！";
-          render();
-        });
+        startDialogue([{ speaker: "門番兵士", icon: "🛡️", image: IMAGES.guard, text: "きりのもりの沼は『どく』に注意だ。『どくけしそう』を忘れずにな。" }]);
       }
     }
 
-    // 10. マップ移動と当たり判定・ランダムエンカウント
+    function talkGail(x, y) {
+      if (flags.joinedGail) return;
+      startDialogue([
+        { speaker: "ガイル", icon: "🛡️", image: IMAGES.gail, text: "……おお、人間か！ 俺は王国騎士団のガイル。\nこの森の魔物を調べに来たが、霧が深くてな。" },
+        { speaker: "ミナ", icon: "🧙‍♀️", image: IMAGES.mina, text: "あの、わたしの兄さんも この先へ向かったはずなんです！\nよければ一緒に戦ってくれませんか？" },
+        { speaker: "ガイル", icon: "🛡️", image: IMAGES.gail, text: "……なるほど、先月の調査隊の妹か。\nよし、俺の盾で前を守ろう！ まずは『石碑(📜)』を探して遺跡の扉を開くんだ。" },
+      ], () => {
+        flags.joinedGail = true;
+        initMemberOnJoin("gail");
+        maps[currentMapId][y][x] = ".";
+        playSe("levelup");
+        phase = "map";
+        message = "ガイル（王国の騎士）が なかまになった！\n3人パーティになった！（装備も共有できる）";
+        saveGame();
+        render();
+      });
+    }
+
+    function inspectStele() {
+      if (!flags.openedRuinGate) {
+        startDialogue([
+          { speaker: "古代の石碑", icon: "📜", image: null, text: "『霧に閉ざされし者よ、我の言葉を記せ。\n 水と風の証を携えるとき、古の扉は開かれん――』" },
+          { speaker: "ミナ", icon: "🧙‍♀️", image: IMAGES.mina, text: "風の封印が反応してる！ 東の遺跡の『🔒扉』が開いたみたい！" },
+        ], () => {
+          flags.openedRuinGate = true;
+          maps.forest[11][15] = "P";
+          playSe("warp");
+          phase = "map";
+          message = "ゴゴゴゴ…… 古代いせきの 封印の扉（🔒）が開いた！";
+          saveGame();
+          render();
+        });
+      } else {
+        startDialogue([{ speaker: "古代の石碑", icon: "📜", image: null, text: "もう光は消えている。東の遺跡へ進もう。" }]);
+      }
+    }
+
+    function inspectBrotherMemo(x, y) {
+      startDialogue([
+        { speaker: "折れた紋章とメモ", icon: "✨", image: null, text: "地面に古い紋章と、走り書きのメモが落ちている……。" },
+        { speaker: "メモ", icon: "✨", image: null, text: "『ミナへ。奥のミストゴーレムに苦戦したが、俺は無事だ。\n 黒き城へ先を急ぐ。決して無理はするな――兄より』" },
+        { speaker: "ミナ", icon: "🧙‍♀️", image: IMAGES.mina, text: "……兄さん、生きてる！\n絶対追いつこう！ この先のゴーレムを倒して、城へ向かおう！" },
+        { speaker: "ガイル", icon: "🛡️", image: IMAGES.gail, text: "おう、頼もしい兄だな！ 俺の『てっぺき』と『アーマーブレイク』で食い止めるぞ！" },
+      ], () => {
+        flags.foundBrotherMemo = true;
+        maps[currentMapId][y][x] = ".";
+        playSe("heal");
+        phase = "map";
+        message = "ミナの兄のメモを見つけた！ みんなに気合いがみなぎった！";
+        saveGame();
+        render();
+      });
+    }
+
+    // ===== マップ移動 =====
     function moveHero(dx, dy) {
       if (phase !== "map") return;
+      const curMap = maps[currentMapId];
+      const nx = heroPos.x + dx, ny = heroPos.y + dy;
+      if (ny < 0 || ny >= curMap.length || nx < 0 || nx >= curMap[0].length) return;
+      const tile = curMap[ny][nx];
 
-      const currentMap = maps[currentMapId];
-      const nx = heroPos.x + dx;
-      const ny = heroPos.y + dy;
-      if (ny < 0 || ny >= currentMap.length || nx < 0 || nx >= currentMap[0].length) return;
-
-      const tile = currentMap[ny][nx];
-
-      if (tile === "M" || tile === "W" || tile === "B" || tile === "L") {
-        const blockedMessages = {
+      if (["M", "W", "B", "L", "T", "R", "Q"].includes(tile)) {
+        const msgMap = {
           M: "やまがあって すすめない。",
           W: "かわが ふかくて わたれない。",
           B: "かたい いしかべで ふさがれている。",
           L: "あつくて ようがんは わたれない。",
+          T: "ふかい 木々で とおれない。",
+          R: "いせきの かべで ふさがれている。",
+          Q: "封印の扉だ！ 森の北にある『📜石碑』を調べよう。",
         };
         playSe("bump");
-        message = blockedMessages[tile];
+        message = msgMap[tile];
         render();
         return;
       }
 
-      if (tile === "E") { talkElder(); return; }
-      if (tile === "N") { talkMina(nx, ny); return; }
-      if (tile === "G") { talkGuard(nx, ny); return; }
+      if (tile === "E") return talkElder();
+      if (tile === "N") return talkMina(nx, ny);
+      if (tile === "G") return talkGuard(nx, ny);
+      if (tile === "A") return talkGail(nx, ny);
+      if (tile === "I") return inspectStele();
+      if (tile === "K") return inspectBrotherMemo(nx, ny);
 
       if (tile === ">" || tile === "<") {
-        const portal = PORTALS[`${currentMapId}:${nx},${ny}`];
-        if (portal) {
+        const p = PORTALS[`${currentMapId}:${nx},${ny}`];
+        if (p) {
           playSe("warp");
-          currentMapId = portal.toMap;
-          heroPos = { x: portal.x, y: portal.y };
+          currentMapId = p.toMap;
+          heroPos = { x: p.x, y: p.y };
           stepsSinceBattle = 0;
-          message = portal.message;
-          if (saveGame()) message += "\n（オートセーブしました）";
+          if (p.unlockWarp && !visitedWarps.includes(p.unlockWarp)) visitedWarps.push(p.unlockWarp);
+          message = p.message;
+          saveGame();
           render();
         }
         return;
       }
 
-      if (/^\d$/.test(tile) && enemies[Number(tile)]) {
-        const idx = Number(tile);
-        if (idx === 4) {
-          currentEnemyIndex = idx;
-          currentEnemyPos = { x: nx, y: ny, mapId: currentMapId };
-          isRandomBattle = false;
-          enemy = { ...enemies[idx], usedRegen: false };
+      if (FIXED_ENEMIES[tile]) {
+        const eData = FIXED_ENEMIES[tile];
+        if (tile === "4") {
           startDialogue([
-            {
-              speaker: "ドラゴン",
-              icon: "🐉",
-              image: IMAGES.dragon,
-              text: "グルル……ヤミノ キザシガ、ワレヲ ムシバム……\nコノサキニ ユキタクバ、ワレヲ ウチタオセ！",
-            },
-            {
-              speaker: "ミナ",
-              icon: "🧙‍♀️",
-              image: IMAGES.mina,
-              text: "まって、このドラゴン……だれかに あやつられて 苦しんでるみたい。\n助けるためにも、全力で 止めよう！",
-            },
-          ], () => beginFixedBattle(idx, nx, ny), "battle");
-          render();
+            { speaker: "ドラゴン", icon: "🐉", image: IMAGES.dragon, text: "グルル……闇ガ 我ヲ ムシバム……\nコノ先ヘ 進ムナラ、ワレヲ 倒セ！" },
+            { speaker: "ミナ", icon: "🧙‍♀️", image: IMAGES.mina, text: "あやつられてるみたい。氷の魔法（ブリザド）が効くはず！" },
+          ], () => beginBattle(tile, nx, ny, false), "battle");
           return;
         }
-        if (enemies[idx].isBoss) {
-          currentEnemyIndex = idx;
-          currentEnemyPos = { x: nx, y: ny, mapId: currentMapId };
-          isRandomBattle = false;
-          enemy = { ...enemies[idx], usedRegen: false };
+        if (tile === "x") {
           startDialogue([
-            {
-              speaker: "まおう",
-              icon: "👿",
-              image: IMAGES.demonlord,
-              text: "……ククク。よくここまで たどり着いたな、人の子らよ。",
-            },
-            {
-              speaker: "まおう",
-              icon: "👿",
-              image: IMAGES.demonlord,
-              text: "だが、『三つの封印』は まだ序章にすぎぬ。\nお前たちの小さな希望ごと、ここで 闇に沈めてやろう！",
-            },
-            {
-              speaker: "ミナ",
-              icon: "🧙‍♀️",
-              image: IMAGES.mina,
-              text: "絶対に 負けない！\nこの世界の朝も、わたしたちの絆も、わたしが 守りぬく！",
-            },
-          ], () => beginFixedBattle(idx, nx, ny), "battle");
-          render();
+            { speaker: "ミストゴーレム", icon: "🌫️", image: IMAGES.mistgolem, text: "ゴゴゴ……『水ノ封印』ヲ 守ル者ナリ。\n霧ニ 飲マレテ 眠ルガヨイ……！" },
+            { speaker: "ガイル", icon: "🛡️", image: IMAGES.gail, text: "毒と眠りの霧に注意しろ！ 氷の魔法が弱点のようだ！" },
+          ], () => beginBattle(tile, nx, ny, false), "battle");
           return;
         }
-        beginFixedBattle(idx, nx, ny);
+        if (tile === "7") {
+          startDialogue([
+            { speaker: "まおう", icon: "👿", image: IMAGES.demonlord, text: "……ククク。二つの封印を携えてよく来たな。" },
+            { speaker: "まおう", icon: "👿", image: IMAGES.demonlord, text: "最後の希望ごと、ここで闇に沈めてやろう！" },
+            { speaker: "ミナ", icon: "🧙‍♀️", image: IMAGES.mina, text: "負けない！ 兄さんのためにも、この世界のためにも！" },
+          ], () => beginBattle(tile, nx, ny, false), "battle");
+          return;
+        }
+        beginBattle(tile, nx, ny, false);
         return;
       }
 
@@ -2253,10 +1622,13 @@
         playSe("heal");
         restorePartyFull();
         stepsSinceBattle = 0;
-        message = tile === "H"
-          ? `やどで ひとやすみ！ ${flags.joinedMina ? "ぜんいんの " : ""}HPと MPが ぜんかいふくした！`
-          : `かいふくの いずみで いのった！ ${flags.joinedMina ? "ぜんいんの " : ""}HPと MPが ぜんかいふくした！`;
-        if (saveGame()) message += "\n（オートセーブしました）";
+        if (currentMapId === "forest" && nx >= 16 && !visitedWarps.includes("ruinFountain")) {
+          visitedWarps.push("ruinFountain");
+          message = "古代いせきの 泉で ぜんかいふく！（🪶 いどう先 に登録！）";
+        } else {
+          message = "HP・MP・状態異常が すべて かいふくした！";
+        }
+        saveGame();
         render();
         return;
       }
@@ -2264,330 +1636,372 @@
       if (tile === "S") {
         playSe("chest");
         phase = "shop";
-        message = "たびの しょうにん「やあ、いい装備が そろってるよ！」";
+        message = "しょうにん「装備も どくけしも そろってるよ！」";
         render();
         return;
       }
 
       if (tile === "C") {
         playSe("chest");
-        const reward = CHEST_REWARDS[`${currentMapId}:${nx},${ny}`];
-        currentMap[ny][nx] = ".";
-        if (reward) {
-          hero.gold += reward.gold;
-          hero.potions += reward.potions;
-          hero.ethers += reward.ethers;
-          message = `たからばこを あけた！ ${reward.text} を てにいれた！`;
+        const r = CHEST_REWARDS[`${currentMapId}:${nx},${ny}`];
+        curMap[ny][nx] = ".";
+        if (r) {
+          if (r.gold) members.hero.gold = (members.hero.gold || 0) + r.gold;
+          if (r.potions) inventory.potions += r.potions;
+          if (r.ethers) inventory.ethers += r.ethers;
+          if (r.antidotes) inventory.antidotes += r.antidotes;
+          if (r.equipId) grantEquip(r.equipId, 1);
+          message = `たからばこ！ ${r.text} を てにいれた！`;
+          if (r.equipId) message += "\n（「🎒 そうび」から つけかえ可能！）";
         } else {
-          message = "たからばこは からっぽだった。";
+          message = "からっぽだった。";
         }
-        if (saveGame()) message += "\n（オートセーブしました）";
+        saveGame();
         render();
         return;
       }
 
-      // 通常床（ランダムエンカウント判定：広いマップ向けにやや穏やか）
+      let statusNote = "";
+      if (tile === "Z") {
+        let poisonedNames = [];
+        getAliveIds().forEach((id) => {
+          const st = getMemberStats(id);
+          members[id].hp = Math.max(1, members[id].hp - 2);
+          if (!members[id].status.poison && Math.random() < 0.35 * (1 - st.poisonResist)) {
+            members[id].status.poison = true;
+            poisonedNames.push(members[id].name);
+          }
+        });
+        playSe("poison");
+        statusNote = poisonedNames.length
+          ? `☠️ 毒沼ダメージ！ ${poisonedNames.join("・")}が どくになった！`
+          : "☠️ 毒沼で HP-2！";
+      } else {
+        // マップ上でどく状態でも1歩ごとに軽く1ダメージ（HP1止め）
+        const pMembers = getAliveIds().filter((id) => members[id].status.poison);
+        if (pMembers.length) {
+          pMembers.forEach((id) => { members[id].hp = Math.max(1, members[id].hp - 1); });
+          statusNote = `☠️ ${pMembers.map((id) => members[id].name).join("・")}は どくで 苦しい…`;
+        }
+      }
+
       stepsSinceBattle += 1;
-      const encRate = currentMapId === "castle" ? 0.18 : 0.16;
+      const encRate = currentMapId === "castle" ? 0.17 : 0.15;
       if (encounterEnabled && stepsSinceBattle >= 3 && Math.random() < encRate) {
-        const template = pickRandomEnemyTemplate(currentMapId, nx, ny);
-        if (template) {
-          beginRandomBattle(template);
+        const tpl = pickRandomEnemyTemplate(currentMapId, nx, ny);
+        if (tpl) {
+          beginBattle(null, nx, ny, true, tpl);
           return;
         }
       }
 
-      playSe("step");
-      message = "たんさくちゅう……";
+      if (!statusNote) playSe("step");
+      message = statusNote || "たんさくちゅう……";
       render();
     }
 
-    // 11. 戦闘ロジック（パーティ・防御・複数魔法・弱点・逃走）
-    function beginFixedBattle(enemyIdx, x, y) {
+    // ===== 戦闘システム =====
+    function beginBattle(key, x, y, randomFlag, randomTpl = null) {
       playSe("encounter");
-      currentEnemyIndex = enemyIdx;
-      currentEnemyPos = { x, y, mapId: currentMapId };
-      isRandomBattle = false;
+      isRandomBattle = randomFlag;
+      currentEnemyKey = key;
+      currentEnemyPos = randomFlag ? null : { mapId: currentMapId, x, y };
       stepsSinceBattle = 0;
-      enemy = { ...enemies[enemyIdx], usedRegen: false };
-      heroDefending = false;
-      minaDefending = false;
-      enemyIconEl.classList.remove("enemy-hit");
-      heroCardEl.classList.remove("hero-damage");
-      minaCardEl.classList.remove("hero-damage");
-      startActorTurn(getFirstAliveActor());
+      const tpl = randomFlag ? randomTpl : FIXED_ENEMIES[key];
+      enemy = { ...tpl, atkDownTurns: 0, usedRegen: false };
+      defendState = { hero: false, mina: false, gail: false };
+      ironwallActor = null;
       pendingPostBattle = null;
+      activeActor = getAliveIds()[0] || "hero";
+      battleMenuMode = "main";
       phase = "player";
-      message = enemy.isBoss
-        ? `おそろしい けはい…… ${enemy.name}が あらわれた！`
+      message = enemy.isBoss || enemy.isChapterBoss
+        ? `強大な けはい…… ${enemy.name}が あらわれた！`
         : `${enemy.name}が あらわれた！`;
+      advanceIfSleeping();
+    }
+
+    function advanceIfSleeping() {
+      if (phase !== "player") { render(); return; }
+      const m = members[activeActor];
+      if (m.status.sleepTurns > 0) {
+        m.status.sleepTurns -= 1;
+        message += `\n💤 ${m.name}は ねむっている……`;
+        if (m.status.sleepTurns === 0) message += `（目をさましかけている）`;
+        endActorTurn(true);
+        return;
+      }
       render();
     }
 
-    function beginRandomBattle(template) {
-      playSe("encounter");
-      currentEnemyIndex = -1;
-      currentEnemyPos = null;
-      isRandomBattle = true;
-      stepsSinceBattle = 0;
-      enemy = { ...template, usedRegen: false };
-      heroDefending = false;
-      minaDefending = false;
-      enemyIconEl.classList.remove("enemy-hit");
-      heroCardEl.classList.remove("hero-damage");
-      minaCardEl.classList.remove("hero-damage");
-      startActorTurn(getFirstAliveActor());
-      pendingPostBattle = null;
-      phase = "player";
-      message = `まものの けはい！ ${enemy.name}が とびだしてきた！`;
-      render();
-    }
-
-    function calcDamage(baseAtk, critRate = 0) {
+    function calcDamage(base, critRate = 0) {
       const spread = Math.floor(Math.random() * 5) - 2;
-      const baseDamage = Math.max(1, baseAtk + spread);
-      const isCritical = Math.random() < critRate;
-      const damage = isCritical ? baseDamage * 2 : baseDamage;
-      return { damage, isCritical };
+      const d = Math.max(1, base + spread);
+      const isCrit = Math.random() < critRate;
+      return { damage: isCrit ? d * 2 : d, isCrit };
     }
 
-    function getLowestHpAliveAlly() {
-      const alive = getAliveMembers();
-      if (alive.length === 0) return hero;
-      return alive.reduce((lowest, m) => (m.hp / m.maxHp < lowest.hp / lowest.maxHp ? m : lowest));
+    function getLowestHpAliveId() {
+      const alive = getAliveIds();
+      return alive.reduce((best, id) => {
+        const ra = members[id].hp / getMemberStats(id).maxHp;
+        const rb = members[best].hp / getMemberStats(best).maxHp;
+        return ra < rb ? id : best;
+      }, alive[0] || "hero");
     }
 
-    function getLowestMpAliveAlly() {
-      const alive = getAliveMembers();
-      if (alive.length === 0) return hero;
-      return alive.reduce((lowest, m) => (m.mp / m.maxMp < lowest.mp / lowest.maxMp ? m : lowest));
+    function getLowestMpAliveId() {
+      const alive = getAliveIds();
+      return alive.reduce((best, id) => {
+        const ra = members[id].mp / getMemberStats(id).maxMp;
+        const rb = members[best].mp / getMemberStats(best).maxMp;
+        return ra < rb ? id : best;
+      }, alive[0] || "hero");
     }
 
     function gainExp(amount) {
-      let leveledUp = false;
-      const prevHeroLv = hero.lv;
-      const prevMinaLv = flags.joinedMina ? mina.lv : 0;
-
-      hero.exp += amount;
-      message += `\nけいけんちを ${amount} てにいれた！`;
-
-      while (hero.exp >= hero.nextExp) {
-        leveledUp = true;
-        hero.exp -= hero.nextExp;
-        hero.lv += 1;
-        hero.nextExp += 10;
-        hero.maxHp += 10;
-        hero.maxMp += 4;
-        hero.atk += 3;
-        hero.hp = hero.maxHp;
-        hero.mp = hero.maxMp;
+      let lvUp = false;
+      const prevLv = members.hero.lv;
+      members.hero.exp += amount;
+      message += `\nけいけんち +${amount}！`;
+      while (members.hero.exp >= members.hero.nextExp) {
+        lvUp = true;
+        members.hero.exp -= members.hero.nextExp;
+        members.hero.lv += 1;
+        members.hero.nextExp += 12;
+        members.hero.baseMaxHp += 10;
+        members.hero.baseMaxMp += 4;
+        members.hero.baseAtk += 3;
+        members.hero.baseDef += 1;
         if (flags.joinedMina) {
-          mina.lv = hero.lv;
-          mina.maxHp += 8;
-          mina.maxMp += 6;
-          mina.atk += 2;
-          mina.magicBonus += 1;
-          mina.hp = mina.maxHp;
-          mina.mp = mina.maxMp;
+          members.mina.lv = members.hero.lv;
+          members.mina.baseMaxHp += 8;
+          members.mina.baseMaxMp += 6;
+          members.mina.baseAtk += 2;
+          members.mina.baseDef += 1;
+          members.mina.baseMagic += 1;
         }
-        message += `\nレベルが ${hero.lv} に あがった！ ${flags.joinedMina ? "ぜんいんの " : ""}HPと MPが ぜんかいふく！`;
+        if (flags.joinedGail) {
+          members.gail.lv = members.hero.lv;
+          members.gail.baseMaxHp += 13;
+          members.gail.baseMaxMp += 3;
+          members.gail.baseAtk += 4;
+          members.gail.baseDef += 2;
+        }
+        restorePartyFull();
+        message += `\n🎉 Lv.${members.hero.lv} になった！ ぜんいん全回復！`;
       }
-
-      if (leveledUp) {
-        SPELLS.hero.forEach((s) => {
-          if (s.unlockLv > prevHeroLv && s.unlockLv <= hero.lv) {
-            message += `\n✨ ゆうしゃは『${s.name}』を おぼえた！`;
-          }
-        });
-        if (flags.joinedMina) {
-          SPELLS.mina.forEach((s) => {
-            if (s.unlockLv > prevMinaLv && s.unlockLv <= mina.lv) {
-              message += `\n✨ ミナは『${s.name}』を おぼえた！`;
+      if (lvUp) {
+        getJoinedIds().forEach((id) => {
+          (SPELLS[id] || []).forEach((s) => {
+            if (s.unlockLv > prevLv && s.unlockLv <= members[id].lv) {
+              message += `\n✨ ${members[id].name}は『${s.name}』をおぼえた！`;
             }
           });
-        }
+        });
       }
-
-      return leveledUp;
+      return lvUp;
     }
 
     function handleVictory() {
-      heroDefending = false;
-      minaDefending = false;
+      clearBattleStatuses();
       battleMenuMode = "main";
       battlesWon += 1;
+      message += `\n${enemy.name}を たおした！ ${enemy.gold} G 獲得！`;
+      members.hero.gold = (members.hero.gold || 0) + enemy.gold;
+      getJoinedIds().forEach((id) => { if (members[id].hp === 0) members[id].hp = 1; });
+      const lvUp = gainExp(enemy.exp);
 
-      message += `\n${enemy.name}を たおした！`;
-      hero.gold += enemy.gold;
-      message += `\n${enemy.gold} ゴールドを てにいれた！`;
-
-      if (flags.joinedMina && mina.hp === 0) {
-        mina.hp = 1;
-        message += `\nミナが いきを ふきかえした！`;
-      }
-      if (hero.hp === 0) {
-        hero.hp = 1;
-        message += `\nゆうしゃが いきを ふきかえした！`;
-      }
-
-      const leveledUp = gainExp(enemy.exp);
-
-      if (!isRandomBattle && currentEnemyPos && maps[currentEnemyPos.mapId]) {
+      if (!isRandomBattle && currentEnemyPos) {
         maps[currentEnemyPos.mapId][currentEnemyPos.y][currentEnemyPos.x] = ".";
       }
 
-      if (!isRandomBattle && currentEnemyIndex === 4) {
+      if (!isRandomBattle && currentEnemyKey === "4") {
         flags.gotSealWind = true;
         pendingPostBattle = "dragon";
-        playSe(leveledUp ? "levelup" : "win");
-        phase = "win";
-        message += `\n……ドラゴンの まわりから 闇がはれていく。`;
-        if (saveGame()) message += `\n（オートセーブしました）`;
-      } else if (!isRandomBattle && enemy.isBoss) {
+        playSe(lvUp ? "levelup" : "win");
+      } else if (!isRandomBattle && currentEnemyKey === "x") {
+        flags.gotSealWater = true;
+        pendingPostBattle = "mist";
+        playSe(lvUp ? "levelup" : "win");
+      } else if (!isRandomBattle && currentEnemyKey === "7") {
         pendingPostBattle = "clear";
         playSe("clear");
-        phase = "win";
-        message += `\nまおうの すがたが きえていく……！`;
       } else {
-        pendingPostBattle = null;
-        playSe(leveledUp ? "levelup" : "win");
-        phase = "win";
-        if (saveGame()) message += `\n（オートセーブしました）`;
+        playSe(lvUp ? "levelup" : "win");
       }
-
+      phase = "win";
+      saveGame();
       render();
     }
 
-    function endActorTurn() {
+    function endActorTurn(skipped = false) {
       battleMenuMode = "main";
 
-      if (enemy.hp === 0) {
-        handleVictory();
-        return;
+      // 行動者の毒ダメージ（眠りスキップ時も判定）
+      const actor = members[activeActor];
+      if (actor.hp > 0 && actor.status.poison && enemy.hp > 0) {
+        const st = getMemberStats(activeActor);
+        const pdmg = Math.max(1, Math.floor(st.maxHp * 0.08));
+        actor.hp = Math.max(1, actor.hp - pdmg);
+        message += `\n☠️ ${actor.name}は どくで ${pdmg} ダメージ！`;
+        playSe("poison");
       }
 
-      if (activeActor === "hero" && flags.joinedMina && mina.hp > 0) {
-        startActorTurn("mina");
-        message += `\nつぎは ミナの ターン！`;
-        render();
+      if (enemy.hp === 0) return handleVictory();
+
+      const order = getAliveIds();
+      const idx = order.indexOf(activeActor);
+      if (idx >= 0 && idx + 1 < order.length) {
+        activeActor = order[idx + 1];
+        if (!skipped) message += `\nつぎは ${members[activeActor].name}の ターン！`;
+        defendState[activeActor] = false;
+        if (ironwallActor === activeActor) ironwallActor = null;
+        advanceIfSleeping();
         return;
       }
 
       phase = "enemy";
       render();
-      setTimeout(enemyAttack, 750);
+      setTimeout(enemyAttack, 700);
     }
 
     function attack() {
       if (phase !== "player") return;
-      const actor = getActiveMemberObj();
-      const isMina = activeActor === "mina";
-      const result = calcDamage(actor.atk, isMina ? 0.15 : 0.2);
-      enemy.hp = Math.max(0, enemy.hp - result.damage);
-      triggerAnim(enemyIconEl, "enemy-hit");
-      playSe(result.isCritical ? "crit" : "attack");
-
-      if (result.isCritical) {
-        message = `${actor.name}の かいしんの いちげき！ ${enemy.name}に ${result.damage} のダメージ！`;
-      } else {
-        message = `${actor.name}の こうげき！ ${enemy.name}に ${result.damage} のダメージ！`;
-      }
+      const actor = members[activeActor];
+      const st = getMemberStats(activeActor);
+      const res = calcDamage(st.atk, activeActor === "gail" ? 0.2 : activeActor === "mina" ? 0.12 : 0.2);
+      enemy.hp = Math.max(0, enemy.hp - res.damage);
+      triggerAnim($("enemyIcon"), "enemy-hit");
+      playSe(res.isCrit ? "crit" : "attack");
+      message = res.isCrit
+        ? `${actor.name}の かいしん！ ${enemy.name}に ${res.damage} ダメージ！`
+        : `${actor.name}の こうげき！ ${enemy.name}に ${res.damage} ダメージ！`;
       endActorTurn();
     }
 
     function defend() {
       if (phase !== "player") return;
-      const actor = getActiveMemberObj();
-      if (activeActor === "mina") {
-        minaDefending = true;
-      } else {
-        heroDefending = true;
-      }
-      const recoverMp = activeActor === "mina" ? 3 : 2;
-      const prevMp = actor.mp;
-      actor.mp = Math.min(actor.maxMp, actor.mp + recoverMp);
-      const actualMp = actor.mp - prevMp;
+      const actor = members[activeActor];
+      const st = getMemberStats(activeActor);
+      defendState[activeActor] = true;
+      const gainMp = activeActor === "mina" ? 4 : 2;
+      const prev = actor.mp;
+      actor.mp = Math.min(st.maxMp, actor.mp + gainMp);
       playSe("guard");
-      message = `${actor.name}は みをまもっている！（つぎの ダメージはんげん${actualMp > 0 ? `・MP+${actualMp}` : ""}）`;
+      message = `${actor.name}は みをまもっている！（ダメ半減・MP+${actor.mp - prev}）`;
       endActorTurn();
     }
 
-    function castSpell(spell) {
+    function castSpell(s) {
       if (phase !== "player") return;
-      const actor = getActiveMemberObj();
-      if (actor.lv < spell.unlockLv || actor.mp < spell.cost) return;
+      const actor = members[activeActor];
+      const st = getMemberStats(activeActor);
+      if (actor.lv < s.unlockLv || actor.mp < s.cost) return;
+      actor.mp -= s.cost;
 
-      actor.mp -= spell.cost;
-      const base = spell.base + (actor.lv - 1) * spell.lvScale + actor.magicBonus;
-
-      if (spell.element === "heal") {
-        const healAmount = base + Math.floor(Math.random() * 5);
-        const target = getLowestHpAliveAlly();
-        const prevHp = target.hp;
-        target.hp = Math.min(target.maxHp, target.hp + healAmount);
+      if (s.type === "ironwall") {
+        defendState[activeActor] = true;
+        ironwallActor = activeActor;
+        playSe("guard");
+        message = `${actor.name}の てっぺき！ 被ダメ60%カット＆敵の攻撃を引きつける！`;
+        return endActorTurn();
+      }
+      if (s.type === "phys" || s.type === "debuff") {
+        const res = calcDamage(Math.round(st.atk * s.mult), 0.18);
+        enemy.hp = Math.max(0, enemy.hp - res.damage);
+        triggerAnim($("enemyIcon"), "enemy-hit");
+        playSe(res.isCrit ? "crit" : "attack");
+        message = `${actor.name}の ${s.name}！ ${enemy.name}に ${res.damage} ダメージ！`;
+        if (s.type === "debuff") {
+          enemy.atkDownTurns = 3;
+          message += `\n${enemy.name}の こうげき力が 3ターン下がった！`;
+        }
+        return endActorTurn();
+      }
+      if (s.type === "double") {
+        const d1 = calcDamage(Math.round(st.atk * s.mult), 0.25).damage;
+        const d2 = calcDamage(Math.round(st.atk * s.mult), 0.25).damage;
+        enemy.hp = Math.max(0, enemy.hp - (d1 + d2));
+        triggerAnim($("enemyIcon"), "enemy-hit");
+        playSe("crit");
+        message = `${actor.name}の ${s.name}！ ${d1} ＋ ${d2} の 2れんぞくダメージ！`;
+        return endActorTurn();
+      }
+      if (s.element === "heal") {
+        const tid = getLowestHpAliveId();
+        const tst = getMemberStats(tid);
+        const amount = s.base + (actor.lv - 1) * s.lvScale + st.mag + Math.floor(Math.random() * 5);
+        const prev = members[tid].hp;
+        members[tid].hp = Math.min(tst.maxHp, members[tid].hp + amount);
+        let extra = "";
+        if (s.curesPoison && members[tid].status.poison) {
+          members[tid].status.poison = false;
+          extra = "（☠️どくも治療！）";
+        }
         playSe("heal");
-        message = `${actor.name}は ${spell.name}を となえた！ ${target.name}の HPが ${target.hp - prevHp} かいふく！`;
-        endActorTurn();
-        return;
+        message = `${actor.name}は ${s.name}！ ${members[tid].name}のHP+${members[tid].hp - prev} ${extra}`;
+        return endActorTurn();
       }
 
-      let damage = base + Math.floor(Math.random() * 5);
-      const isWeak = Boolean(enemy.weak && spell.element === enemy.weak);
-      if (isWeak) {
-        damage = Math.round(damage * 1.5);
-      }
-
-      enemy.hp = Math.max(0, enemy.hp - damage);
-      triggerAnim(enemyIconEl, "enemy-hit");
+      // 属性攻撃魔法
+      let dmg = s.base + (actor.lv - 1) * s.lvScale + st.mag + Math.floor(Math.random() * 5);
+      const isWeak = Boolean(enemy.weak && s.element === enemy.weak);
+      if (isWeak) dmg = Math.round(dmg * 1.5);
+      enemy.hp = Math.max(0, enemy.hp - dmg);
+      triggerAnim($("enemyIcon"), "enemy-hit");
       playSe(isWeak ? "weak" : "magic");
-      message = `${actor.name}は ${ELEMENT_META[spell.element]}${spell.name}を となえた！ ${enemy.name}に ${damage} のダメージ！`;
-      if (isWeak) {
-        message += `\n★ ばつぐんだ！ じゃくてんを ついた！`;
+      message = `${actor.name}は ${ELEMENT_META[s.element]}${s.name}！ ${enemy.name}に ${dmg} ダメージ！` + (isWeak ? "\n★ ばつぐんだ！ 弱点ヒット！" : "");
+      endActorTurn();
+    }
+
+    function useBattleItem(kind) {
+      if (phase !== "player") return;
+      const actor = members[activeActor];
+      if (kind === "potion" && inventory.potions > 0) {
+        inventory.potions -= 1;
+        const tid = getLowestHpAliveId();
+        const tst = getMemberStats(tid);
+        const prev = members[tid].hp;
+        members[tid].hp = Math.min(tst.maxHp, members[tid].hp + 25);
+        playSe("heal");
+        message = `${actor.name}は やくそう！ ${members[tid].name}の HP+${members[tid].hp - prev}！`;
+        endActorTurn();
+      } else if (kind === "ether" && inventory.ethers > 0) {
+        inventory.ethers -= 1;
+        const tid = getLowestMpAliveId();
+        const tst = getMemberStats(tid);
+        const prev = members[tid].mp;
+        members[tid].mp = Math.min(tst.maxMp, members[tid].mp + 10);
+        playSe("heal");
+        message = `${actor.name}は せいすい！ ${members[tid].name}の MP+${members[tid].mp - prev}！`;
+        endActorTurn();
+      } else if (kind === "antidote" && inventory.antidotes > 0) {
+        inventory.antidotes -= 1;
+        const poisoned = getAliveIds().find((id) => members[id].status.poison) || activeActor;
+        members[poisoned].status.poison = false;
+        const tst = getMemberStats(poisoned);
+        members[poisoned].hp = Math.min(tst.maxHp, members[poisoned].hp + 10);
+        playSe("heal");
+        message = `${actor.name}は どくけしそう！ ${members[poisoned].name}の どく治療＆HP+10！`;
+        endActorTurn();
       }
-      endActorTurn();
-    }
-
-    function usePotion() {
-      if (phase !== "player" || hero.potions <= 0) return;
-      const actor = getActiveMemberObj();
-      hero.potions -= 1;
-      const target = getLowestHpAliveAlly();
-      const prevHp = target.hp;
-      target.hp = Math.min(target.maxHp, target.hp + 25);
-      playSe("heal");
-      message = `${actor.name}は やくそうを つかった！ ${target.name}の HPが ${target.hp - prevHp} かいふく！`;
-      endActorTurn();
-    }
-
-    function useEther() {
-      if (phase !== "player" || hero.ethers <= 0) return;
-      const actor = getActiveMemberObj();
-      hero.ethers -= 1;
-      const target = getLowestMpAliveAlly();
-      const prevMp = target.mp;
-      target.mp = Math.min(target.maxMp, target.mp + 10);
-      playSe("heal");
-      message = `${actor.name}は せいすいを つかった！ ${target.name}の MPが ${target.mp - prevMp} かいふく！`;
-      endActorTurn();
     }
 
     function tryEscape() {
       if (phase !== "player" || !isRandomBattle) return;
-      const actor = getActiveMemberObj();
-
-      if (Math.random() < 0.7) {
+      if (Math.random() < 0.72) {
         playSe("escape");
+        clearBattleStatuses();
         isRandomBattle = false;
         stepsSinceBattle = 0;
-        heroDefending = false;
-        minaDefending = false;
         battleMenuMode = "main";
         phase = "map";
-        message = `${actor.name}たちは うまく にげきれた！`;
+        message = "うまく にげきれた！";
         render();
       } else {
         playSe("bump");
-        message = `${actor.name}は にげようとした！\nしかし まわりこまれて しまった！`;
+        message = "にげられなかった！ まわりこまれた！";
         endActorTurn();
       }
     }
@@ -2595,382 +2009,273 @@
     function enemyAttack() {
       if (phase !== "enemy") return;
 
-      if (!isRandomBattle && enemy.isBoss && !enemy.usedRegen && enemy.hp <= enemy.maxHp / 2) {
+      if (enemy.isBoss && !enemy.usedRegen && enemy.hp <= enemy.maxHp / 2) {
         enemy.usedRegen = true;
-        const recover = 50;
-        enemy.hp = Math.min(enemy.maxHp, enemy.hp + recover);
+        enemy.hp = Math.min(enemy.maxHp, enemy.hp + 60);
         playSe("special");
-        message += `\n${enemy.name}の やみのさいせい！ HPが ${recover} かいふくした！`;
-        startActorTurn(getFirstAliveActor());
-        phase = "player";
-        render();
-        return;
+        message += `\n${enemy.name}の やみのさいせい！ HP+60！`;
+        return beginNextRound();
       }
 
-      const alive = getAliveMembers();
-      const target = alive[Math.floor(Math.random() * alive.length)] || hero;
-      const isTargetDefending = target === mina ? minaDefending : heroDefending;
+      const alive = getAliveIds();
+      let tid = alive[Math.floor(Math.random() * alive.length)];
+      if (ironwallActor && alive.includes(ironwallActor) && Math.random() < 0.8) tid = ironwallActor;
+      const target = members[tid];
+      const tst = getMemberStats(tid);
+      const effAtk = enemy.atkDownTurns > 0 ? Math.max(1, Math.round(enemy.atk * 0.8)) : enemy.atk;
       const sp = enemy.special;
-      const useSpecial = sp && Math.random() < sp.rate;
-      let totalDamage = 0;
-      let isDrain = false;
+      const useSp = sp && Math.random() < sp.rate;
 
-      if (useSpecial && sp.type === "drain") {
-        isDrain = true;
-        totalDamage = calcDamage(enemy.atk).damage;
+      let rawDmg = 0;
+      let isDrain = false;
+      if (useSp && sp.type === "sleep") {
         playSe("special");
         message += `\n${enemy.name}の ${sp.name}！`;
-      } else if (useSpecial && sp.type === "double") {
-        const hitAtk = Math.floor(enemy.atk * 0.65);
-        const dmg1 = calcDamage(hitAtk).damage;
-        const dmg2 = calcDamage(hitAtk).damage;
-        totalDamage = dmg1 + dmg2;
+        if (target.status.sleepTurns === 0 && Math.random() < 0.7) {
+          target.status.sleepTurns = Math.random() < 0.5 ? 1 : 2;
+          message += ` 💤 ${target.name}は ねむってしまった！`;
+        } else {
+          message += ` しかし 効かなかった！`;
+        }
+        if (enemy.atkDownTurns > 0) enemy.atkDownTurns -= 1;
+        return beginNextRound();
+      } else if (useSp && sp.type === "drain") {
+        isDrain = true;
+        rawDmg = calcDamage(effAtk).damage;
         playSe("special");
-        message += `\n${enemy.name}の ${sp.name}！ ${target.name}に ${dmg1} と ${dmg2} のダメージ！`;
-      } else if (useSpecial && sp.type === "heavy") {
-        totalDamage = calcDamage(Math.round(enemy.atk * sp.power)).damage;
+        message += `\n${enemy.name}の ${sp.name}！`;
+      } else if (useSp && sp.type === "double") {
+        rawDmg = calcDamage(Math.floor(effAtk * 0.65)).damage + calcDamage(Math.floor(effAtk * 0.65)).damage;
         playSe("special");
-        message += `\n${enemy.name}の ${sp.name}！ ${target.name}は ${totalDamage} の大ダメージ！`;
+        message += `\n${enemy.name}の ${sp.name}！`;
+      } else if (useSp && (sp.type === "heavy" || sp.type === "poison" || sp.type === "mist")) {
+        rawDmg = calcDamage(Math.round(effAtk * (sp.power || 1.3))).damage;
+        playSe("special");
+        message += `\n${enemy.name}の ${sp.name}！`;
       } else {
-        totalDamage = calcDamage(enemy.atk).damage;
+        rawDmg = calcDamage(effAtk).damage;
         playSe("damage");
-        message += `\n${enemy.name}の こうげき！ ${target.name}は ${totalDamage} のダメージをうけた！`;
+        message += `\n${enemy.name}の こうげき！`;
       }
 
-      if (isTargetDefending) {
-        totalDamage = Math.max(1, Math.ceil(totalDamage * 0.5));
-        message += `\n（🛡️ ぼうぎょで ${totalDamage} ダメージに へらした！）`;
+      // 防具のDEF軽減 ＋ 防御/鉄壁カット
+      let dmg = Math.max(1, rawDmg - Math.floor(tst.def * 0.6));
+      if (ironwallActor === tid) {
+        dmg = Math.max(1, Math.ceil(dmg * 0.4));
+      } else if (defendState[tid]) {
+        dmg = Math.max(1, Math.ceil(dmg * 0.5));
       }
 
+      target.hp = Math.max(0, target.hp - dmg);
+      message += ` ${target.name}に ${dmg} ダメージ！`;
+      if (ironwallActor === tid) message += "（🏰鉄壁）";
+      else if (defendState[tid]) message += "（🛡️防御）";
+
+      if (target.hp > 0 && target.status.sleepTurns > 0 && Math.random() < 0.5) {
+        target.status.sleepTurns = 0;
+        message += `\n${target.name}は おどろいて 目をさました！`;
+      }
+      if (target.hp > 0 && useSp && (sp.type === "poison" || sp.type === "mist")) {
+        if (sp.type === "mist" && Math.random() < 0.45 && target.status.sleepTurns === 0) {
+          target.status.sleepTurns = 1;
+          message += `\n💤 ${target.name}は 霧にまかれて ねむった！`;
+        } else if (!target.status.poison && Math.random() < 0.55 * (1 - tst.poisonResist)) {
+          target.status.poison = true;
+          message += `\n☠️ ${target.name}は どくになった！`;
+        }
+      }
       if (isDrain) {
-        const drainHp = Math.max(3, Math.floor(totalDamage / 2));
-        enemy.hp = Math.min(enemy.maxHp, enemy.hp + drainHp);
-        message += ` ${target.name}に ${totalDamage} ダメージ＆HPを ${drainHp} かいふく！`;
+        const drain = Math.max(3, Math.floor(dmg / 2));
+        enemy.hp = Math.min(enemy.maxHp, enemy.hp + drain);
+        message += `（敵HP+${drain}）`;
       }
 
-      target.hp = Math.max(0, target.hp - totalDamage);
-      triggerAnim(target === mina ? minaCardEl : heroCardEl, "hero-damage");
+      const cardEl = $(`card_${tid}`);
+      if (cardEl) triggerAnim(cardEl, "hero-damage");
 
       if (target.hp === 0) {
-        if (target === mina) minaDefending = false;
-        else heroDefending = false;
+        defendState[tid] = false;
+        if (ironwallActor === tid) ironwallActor = null;
         message += `\n${target.name}は ちからつきた……`;
       }
 
-      if (getAliveMembers().length === 0) {
+      if (enemy.atkDownTurns > 0) enemy.atkDownTurns -= 1;
+
+      if (getAliveIds().length === 0) {
         playSe("gameover");
-        heroDefending = false;
-        minaDefending = false;
-        message += `\nぜんめつ してしまった……`;
+        clearBattleStatuses();
+        message += "\nぜんめつ してしまった……";
         phase = "gameover";
-      } else {
-        startActorTurn(getFirstAliveActor());
-        phase = "player";
-      }
-
-      render();
-    }
-
-    // 12. ショップ購入
-    function buyItem(item) {
-      if (phase !== "shop") return;
-      if (item.oneTime && boughtIds.includes(item.id)) return;
-      if (hero.gold < item.price) return;
-
-      hero.gold -= item.price;
-      playSe("chest");
-
-      if (item.id === "potion") {
-        hero.potions += 1;
-        message = `やくそうを かった！（のこり ${hero.potions}こ）`;
-      } else if (item.id === "ether") {
-        hero.ethers += 1;
-        message = `せいすいを かった！（のこり ${hero.ethers}こ）`;
-      } else if (item.id === "sword") {
-        hero.atk += 5;
-        boughtIds.push(item.id);
-        message = `はがねのつるぎを そうびした！ ゆうしゃの ATKが 5 あがった！`;
-      } else if (item.id === "ring") {
-        hero.magicBonus += 6;
-        if (flags.joinedMina) mina.magicBonus += 6;
-        boughtIds.push(item.id);
-        message = `まりょくのゆびわを そうびした！ ぜんいんの まほう・かいふくが +6！`;
-      } else if (item.id === "bracelet") {
-        hero.maxHp += 25;
-        hero.hp = hero.maxHp;
-        boughtIds.push(item.id);
-        message = `いのちのうでわを そうびした！ ゆうしゃの さいだいHP+25 ＆ ぜんかいふく！`;
-      } else if (item.id === "minaStaff") {
-        mina.magicBonus += 6;
-        mina.maxMp += 8;
-        mina.mp = mina.maxMp;
-        boughtIds.push(item.id);
-        message = `かぜのつえを そうびした！ ミナの まほう+6・さいだいMP+8！`;
-      } else if (item.id === "heroSword") {
-        hero.atk += 10;
-        boughtIds.push(item.id);
-        message = `ゆうしゃのけんを そうびした！ ゆうしゃの ATKが 10 あがった！`;
-      } else if (item.id === "robe") {
-        hero.maxHp += 35;
-        hero.hp = hero.maxHp;
-        hero.maxMp += 12;
-        hero.mp = hero.maxMp;
-        if (flags.joinedMina) {
-          mina.maxHp += 35;
-          mina.hp = mina.maxHp;
-          mina.maxMp += 12;
-          mina.mp = mina.maxMp;
-        }
-        boughtIds.push(item.id);
-        message = `せいじゃのローブを そうびした！ ぜんいん HP+35・MP+12 ＆ ぜんかいふく！`;
-      } else if (item.id === "excalibur") {
-        hero.atk += 15;
-        boughtIds.push(item.id);
-        message = `エクスカリバーを そうびした！ ゆうしゃの ATKが 15 あがった！`;
-      }
-
-      if (saveGame()) message += "\n（オートセーブしました）";
-      render();
-    }
-
-    // 13. セーブ・遷移・リセット
-    function handleManualSave() {
-      if (phase !== "map") return;
-      if (saveGame()) {
-        playSe("save");
-        message = `セーブした！（${lastSavedAt}）`;
-      } else {
-        message = "セーブに しっぱいした……";
-      }
-      render();
-    }
-
-    function handleContinueFromSave() {
-      const data = loadSaveData();
-      if (!data) {
-        lastSavedAt = null;
-        message = "セーブデータが みつからなかった……。";
         render();
         return;
       }
-      playSe("save");
-      applySaveData(data);
-      message = `セーブデータ（${data.savedAt}）から さいかいした！`;
-      render();
+      beginNextRound();
     }
 
-    function handleDeleteSave() {
-      if (!lastSavedAt) return;
-      if (!confirm("セーブデータを さくじょしますか？")) return;
-      clearSaveData();
-      playSe("bump");
-      message = "セーブデータを さくじょした。";
-      render();
+    function beginNextRound() {
+      ironwallActor = null;
+      const alive = getAliveIds();
+      activeActor = alive[0] || "hero";
+      defendState[activeActor] = false;
+      phase = "player";
+      advanceIfSleeping();
     }
 
-    function handleRetry() {
-      if (lastSavedAt) {
-        if (!confirm("セーブデータを けして さいしょから はじめますか？")) return;
-        clearSaveData();
-      }
-      playSe("step");
-      resetGame();
-    }
-
+    // ===== 画面遷移・リセット =====
     function returnToMap() {
-      if (phase !== "win" && phase !== "shop") return;
-
       if (phase === "win" && pendingPostBattle === "dragon") {
         pendingPostBattle = null;
         startDialogue([
-          {
-            speaker: "ドラゴン",
-            icon: "🐉",
-            image: IMAGES.dragon,
-            text: "……フゥ、ショウトキニ モドッタ……。\n『風ノ封印』ハ ヲマエタチニ タクソウ……。",
-          },
-          {
-            speaker: "ミナ",
-            icon: "🧙‍♀️",
-            image: IMAGES.mina,
-            text: "よかった……！ ドラゴン、もう苦しんでないみたい。\n……でも、この封印が汚されていたってことは、兄さんの向かった先も……。",
-          },
-          {
-            speaker: "ミナ",
-            icon: "🧙‍♀️",
-            image: IMAGES.mina,
-            text: "ううん、落ち込んでなんかいられないね！\n『まおうの しろ』への道が開いたよ。準備を整えて、進もう！",
-          },
+          { speaker: "ドラゴン", icon: "🐉", image: IMAGES.dragon, text: "……正気に もどった。『風の封印』を 託そう……。" },
+          { speaker: "ミナ", icon: "🧙‍♀️", image: IMAGES.mina, text: "やった！ 北東の道から『きりのもり』へ進めるよ！" },
         ], () => {
           phase = "map";
-          message = "🍃『風の封印』を てにいれた！\nおくの 🏰まおうの しろ へ いけるようになった！";
-          if (saveGame()) message += "\n（オートセーブしました）";
+          message = "🍃『風の封印』獲得！ 北東から『きりのもり』へ進もう！";
+          saveGame();
           render();
         }, "battle");
         return;
       }
-
+      if (phase === "win" && pendingPostBattle === "mist") {
+        pendingPostBattle = null;
+        startDialogue([
+          { speaker: "ミナ", icon: "🧙‍♀️", image: IMAGES.mina, text: "『水の封印』がもどったよ！\nこれで、まおうの しろへの道が開いたね！" },
+          { speaker: "ガイル", icon: "🛡️", image: IMAGES.gail, text: "よし、兄さんの行方を追うためにも、装備を整えて乗り込むぞ！" },
+        ], () => {
+          phase = "map";
+          message = "💧『水の封印』獲得！ すぐ北の 🏰まおうの しろ へ進もう！";
+          saveGame();
+          render();
+        }, "battle");
+        return;
+      }
       if (phase === "win" && pendingPostBattle === "clear") {
         pendingPostBattle = null;
         startDialogue([
-          {
-            speaker: "まおう",
-            icon: "👿",
-            image: IMAGES.demonlord,
-            text: "グッ……見事だ、光の勇者たちよ。\nだが覚えておけ。闇の根源は、まだ遠くの地に……",
-          },
-          {
-            speaker: "ミナ",
-            icon: "🧙‍♀️",
-            image: IMAGES.mina,
-            text: "やったあ！ 本当に勝ったんだ……！\nねえ、兄さんの行方も、まだわからないけど……\nあなたと一緒なら、きっと どこまでも行けるね。",
-          },
-          {
-            speaker: "村長",
-            icon: "👴",
-            image: IMAGES.elder,
-            text: "こうして『はじまりの そうげん』に 穏やかな風がもどった。\nしかし、残り2つの封印をめぐる本当の旅は、まだはじまったばかりじゃ――。",
-          },
+          { speaker: "まおう", icon: "👿", image: IMAGES.demonlord, text: "グッ……見事だ、三人の勇者たちよ。\nだが『最後の封印』の秘密は、まだ闇の中にある……。" },
+          { speaker: "ミナ", icon: "🧙‍♀️", image: IMAGES.mina, text: "勝ったよ！ 兄さん、きっとどこかで見ててくれたよね！" },
+          { speaker: "ガイル", icon: "🛡️", image: IMAGES.gail, text: "ははっ、最高の旅だったな！ さあ、みんな胸を張って帰ろう！" },
         ], () => {
           phase = "clear";
-          message = `🎉 ステップ5-2（20×20拡張版）クリア！（${battlesWon}勝）\n（つぎは ステップ5-3：第2章『きりのもり』・3人目の仲間『ガイル』を予定！）`;
+          message = `🎉 ステップ5-3 クリア！（${battlesWon}勝）\n第2章『きりのもり』＆ガイル加入＆本格装備システム 制覇！`;
           render();
         }, "battle");
         return;
       }
-
       playSe("step");
-      message = phase === "shop" ? "みせを あとにした。" : "マップを たんさくしよう！";
       phase = "map";
+      equipPickingSlot = null;
       isRandomBattle = false;
+      message = "マップを たんさくしよう！";
       render();
     }
 
     function resetGame() {
-      hero = { ...INITIAL_HERO };
-      mina = { ...INITIAL_MINA };
+      members = deepClone(INITIAL_MEMBERS);
+      members.hero.gold = 0;
+      inventory = { ...INITIAL_INVENTORY };
+      ownedEquip = { ...INITIAL_OWNED_EQUIP };
       flags = { ...INITIAL_FLAGS };
+      visitedWarps = ["village"];
+      boughtShopIds = [];
+      maps = createInitialMaps();
       currentMapId = "field";
       heroPos = { ...MAPS.field.startPos };
-      maps = createInitialMaps();
-      boughtIds = [];
       battlesWon = 0;
-      currentEnemyIndex = 0;
-      currentEnemyPos = null;
-      isRandomBattle = false;
-      stepsSinceBattle = 0;
       showWorldMap = false;
-      heroDefending = false;
-      minaDefending = false;
-      battleMenuMode = "main";
-      enemy = { ...enemies[0], usedRegen: false };
-      activeActor = "hero";
+      defendState = { hero: false, mina: false, gail: false };
+      ironwallActor = null;
       pendingPostBattle = null;
-      enemyIconEl.classList.remove("enemy-hit");
-      heroCardEl.classList.remove("hero-damage");
-      minaCardEl.classList.remove("hero-damage");
+      battleMenuMode = "main";
+      activeActor = "hero";
       phase = "map";
-      message = "『三つの封印と、黒き城』のはじまり！\nまずは ひだりの 村長（👴）に はなしかけよう。";
+      message = "『三つの封印と、黒き城』第2章対応版！\nまずは ひだりの 村長（👴）に はなしかけよう。";
       render();
     }
 
-    function initGame() {
-      const saved = loadSaveData();
-      if (saved) {
-        applySaveData(saved);
-        message = `セーブデータ（${saved.savedAt}）から さいかいした！`;
-        render();
-      } else {
-        resetGame();
-      }
-    }
-
-    // 14. イベント登録
-    encToggleBtn.addEventListener("click", toggleEncounter);
-    muteBtn.addEventListener("click", toggleMute);
-    worldMapBtn.addEventListener("click", () => {
+    // ===== イベントバインド =====
+    $("encToggleBtn").onclick = () => {
+      encounterEnabled = !encounterEnabled;
+      try { localStorage.setItem(ENC_KEY, String(encounterEnabled)); } catch (e) {}
+      playSe("step");
+      if (phase === "map") message = encounterEnabled ? "ランダムエンカウント ON" : "ランダムエンカウント OFF";
+      render();
+    };
+    $("muteBtn").onclick = () => {
+      isMuted = !isMuted;
+      try { localStorage.setItem(MUTE_KEY, String(isMuted)); } catch (e) {}
+      if (!isMuted) playSe("save");
+      render();
+    };
+    $("worldMapBtn").onclick = () => { if (phase === "map") { showWorldMap = !showWorldMap; playSe("step"); render(); } };
+    $("openEquipBtn").onclick = () => { if (phase === "map") { phase = "equip"; equipPickingSlot = null; playSe("step"); message = "ぶき・ぼうぐ・アクセを 自由につけかえよう！"; render(); } };
+    $("closePickerBtn").onclick = () => { equipPickingSlot = null; playSe("step"); render(); };
+    $("openWarpBtn").onclick = () => { if (phase === "map") { phase = "warp"; playSe("step"); message = "行ったことのある拠点へ ワープできるぞ！"; render(); } };
+    $("upBtn").onclick = () => moveHero(0, -1);
+    $("downBtn").onclick = () => moveHero(0, 1);
+    $("leftBtn").onclick = () => moveHero(-1, 0);
+    $("rightBtn").onclick = () => moveHero(1, 0);
+    $("nextDialogueBtn").onclick = advanceDialogue;
+    $("attackBtn").onclick = attack;
+    $("defendBtn").onclick = defend;
+    $("magicMenuBtn").onclick = () => { if (phase === "player") { battleMenuMode = "magic"; playSe("step"); render(); } };
+    $("itemMenuBtn").onclick = () => { if (phase === "player") { battleMenuMode = "item"; playSe("step"); render(); } };
+    $("magicBackBtn").onclick = () => { battleMenuMode = "main"; playSe("step"); render(); };
+    $("itemBackBtn").onclick = () => { battleMenuMode = "main"; playSe("step"); render(); };
+    $("escapeBtn").onclick = tryEscape;
+    $("potionBtn").onclick = () => useBattleItem("potion");
+    $("etherBtn").onclick = () => useBattleItem("ether");
+    $("antidoteBtn").onclick = () => useBattleItem("antidote");
+    $("toMapBtn").onclick = returnToMap;
+    $("saveBtn").onclick = () => {
       if (phase !== "map") return;
-      showWorldMap = !showWorldMap;
-      playSe("step");
+      message = saveGame() ? `セーブした！（${lastSavedAt}）` : "セーブ失敗……";
+      playSe("save");
       render();
-    });
-    upBtn.addEventListener("click", () => moveHero(0, -1));
-    downBtn.addEventListener("click", () => moveHero(0, 1));
-    leftBtn.addEventListener("click", () => moveHero(-1, 0));
-    rightBtn.addEventListener("click", () => moveHero(1, 0));
-    nextDialogueBtn.addEventListener("click", advanceDialogue);
-
-    attackBtn.addEventListener("click", attack);
-    defendBtn.addEventListener("click", defend);
-    magicMenuBtn.addEventListener("click", () => {
-      if (phase !== "player") return;
-      playSe("step");
-      battleMenuMode = "magic";
+    };
+    $("deleteSaveBtn").onclick = () => {
+      if (!lastSavedAt || !confirm("セーブデータを削除しますか？")) return;
+      try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+      lastSavedAt = null;
+      playSe("bump");
+      message = "セーブデータを削除した。";
       render();
-    });
-    itemMenuBtn.addEventListener("click", () => {
-      if (phase !== "player") return;
-      playSe("step");
-      battleMenuMode = "item";
+    };
+    $("continueBtn").onclick = () => {
+      const data = loadSaveData();
+      if (!data) { message = "セーブデータが ありません。"; render(); return; }
+      applySaveData(data);
+      playSe("save");
+      message = `セーブ（${data.savedAt}）から再開！`;
       render();
-    });
-    magicBackBtn.addEventListener("click", () => {
-      if (phase !== "player") return;
-      playSe("step");
-      battleMenuMode = "main";
-      render();
-    });
-    itemBackBtn.addEventListener("click", () => {
-      if (phase !== "player") return;
-      playSe("step");
-      battleMenuMode = "main";
-      render();
-    });
-    escapeBtn.addEventListener("click", tryEscape);
-    potionBtn.addEventListener("click", usePotion);
-    etherBtn.addEventListener("click", useEther);
+    };
+    $("retryBtn").onclick = () => {
+      if (lastSavedAt && !confirm("セーブを消して最初から始めますか？")) return;
+      try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+      lastSavedAt = null;
+      resetGame();
+    };
 
     window.addEventListener("keydown", (e) => {
-      const key = e.key.toLowerCase();
-      if (phase === "dialogue") {
-        if (key === "enter" || key === " ") {
-          e.preventDefault();
-          advanceDialogue();
-        }
-        return;
-      }
-      if (phase === "player" && key === "escape" && battleMenuMode !== "main") {
-        battleMenuMode = "main";
-        render();
-        return;
-      }
+      const k = e.key.toLowerCase();
+      if (phase === "dialogue" && (k === "enter" || k === " ")) { e.preventDefault(); return advanceDialogue(); }
       if (phase !== "map") return;
-      if (key === "m") {
-        showWorldMap = !showWorldMap;
-        playSe("step");
-        render();
-      } else if (key === "arrowup" || key === "w") {
-        e.preventDefault();
-        moveHero(0, -1);
-      } else if (key === "arrowdown" || key === "s") {
-        e.preventDefault();
-        moveHero(0, 1);
-      } else if (key === "arrowleft" || key === "a") {
-        e.preventDefault();
-        moveHero(-1, 0);
-      } else if (key === "arrowright" || key === "d") {
-        e.preventDefault();
-        moveHero(1, 0);
-      }
+      if (k === "m") { showWorldMap = !showWorldMap; render(); }
+      else if (k === "e") { $("openEquipBtn").click(); }
+      else if (k === "arrowup" || k === "w") { e.preventDefault(); moveHero(0, -1); }
+      else if (k === "arrowdown" || k === "s") { e.preventDefault(); moveHero(0, 1); }
+      else if (k === "arrowleft" || k === "a") { e.preventDefault(); moveHero(-1, 0); }
+      else if (k === "arrowright" || k === "d") { e.preventDefault(); moveHero(1, 0); }
     });
 
-    saveBtn.addEventListener("click", handleManualSave);
-    deleteSaveBtn.addEventListener("click", handleDeleteSave);
-    toMapBtn.addEventListener("click", returnToMap);
-    continueBtn.addEventListener("click", handleContinueFromSave);
-    retryBtn.addEventListener("click", handleRetry);
-
-    initGame();
+    const saved = loadSaveData();
+    if (saved) {
+      applySaveData(saved);
+      message = `セーブデータ（${saved.savedAt}）から さいかいした！`;
+      render();
+    } else {
+      resetGame();
+    }
   </script>
 </body>
 </html>
